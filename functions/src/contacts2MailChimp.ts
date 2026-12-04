@@ -13,6 +13,7 @@ interface MailChimpContactMergeFields {
 
 interface MailChimpContact {
   email_address: string
+  status_if_new: 'subscribed' | 'pending'
   merge_fields?: MailChimpContactMergeFields
 
 }
@@ -23,15 +24,18 @@ const Contacts2MailChimp = (admin: Admin.app.App, apiKey: string) => {
     const docRef: FirebaseFirestore.DocumentReference = firestore.doc('subscribers/items')
     const docData: FirebaseFirestore.DocumentSnapshot = await docRef.get()
     const data: FirebaseFirestore.DocumentData | undefined = docData.data()
-    if (data === undefined) {
+    if (data === undefined || !Array.isArray(data.values)) {
       return
     }
 
-    const contacts: Contact[] = data.values
+    const contacts: Contact[] = data.values.filter(
+      (c: Contact) => c && typeof c.email === 'string' && c.email.trim().length > 0
+    )
 
     const body = contacts.map((contact: Contact) => {
       const mailChimpContact: MailChimpContact = {
-        email_address: contact.email,
+        email_address: contact.email.trim(),
+        status_if_new: contact.uid ? 'subscribed' : 'pending',
         merge_fields: undefined
       }
       const displayName = contact.displayName
@@ -51,7 +55,7 @@ const Contacts2MailChimp = (admin: Admin.app.App, apiKey: string) => {
             mailChimpContact.email_address.toLowerCase()
         )}`;
         await got.put(url, {
-          json: { ...mailChimpContact, status_if_new: 'subscribed' }
+          json: mailChimpContact
         })
         console.info('done PUT:', mailChimpContact.email_address)
       } catch (err: any) {
