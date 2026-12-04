@@ -51,24 +51,25 @@ export default class Auth2Users {
         lastSignedInAt
       }
 
-      if (options.syncGravatar) {
-        let hasGravatar = false
-        const hash = md5(email!.trim().toLowerCase())
+      if (options.syncGravatar && email) {
+        const hash = md5(email.trim().toLowerCase())
         const gravatarUrl = `https://www.gravatar.com/avatar/${hash}?default=404`
         try {
           await got.get(gravatarUrl)
           info('found gravatar.', { gravatarUrl })
-          hasGravatar = true
+          data.gravatarUrl = gravatarUrl
         } catch (err) {
-          info('Error while fetching gravatar.', { gravatarUrl, error: err })
+          info('Error while fetching gravatar.', { gravatarUrl, error: err instanceof Error ? err.message : err })
         }
-        data.gravatarUrl = hasGravatar ? gravatarUrl : undefined
       }
 
       await userRef.set(data, { merge: true })
       info(`Updated ${uid} ${createdAt} ${lastSignedInAt}`)
     } catch (err) {
-      error('Error while syncing auth2user.', { 'uid': userRecord.uid, 'error': err });
+      error('Error while syncing auth2user.', {
+        uid: userRecord.uid,
+        error: err instanceof Error ? { message: err.message, stack: err.stack } : err
+      })
     }
   }
 
