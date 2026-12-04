@@ -10,5 +10,10 @@ export const minPasswordLength = (value: string) => {
   return res
 }
 
+export const minNewPasswordLength = (value: string) => {
+  const res = value.length < 12 ? INVALID_PASSWORD_LENGTH(12) : undefined
+  return res
+}
+
 export const composeValidators = (...validators: any[]) => (value: any) =>
   validators.reduce((error, validator) => error || validator(value), undefined)
