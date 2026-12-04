@@ -25,7 +25,7 @@ const DeleteUser =(admin: Admin.app.App, apiKey: string) => {
 
     const deleteFromUsers = async () => {
       console.info(`deleteFromUsers called.  uid: ${uid}`)
-      await firestore.doc(`users/${uid}`).delete()
+      await firestore.collection('users').doc(uid).delete()
       console.info('deleteFromUsers complete successfully.')
     }
 

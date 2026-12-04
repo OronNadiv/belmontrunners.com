@@ -30,7 +30,7 @@ import { Field, Form } from 'react-final-form'
 import { DISPLAY_NAME, EMAIL, PASSWORD } from '../../fields'
 import { animateScroll } from 'react-scroll'
 import { compose } from 'underscore'
-import { required, isEmail, minPasswordLength, composeValidators } from '../../utilities/formValidators'
+import { required, isEmail, minNewPasswordLength, composeValidators } from '../../utilities/formValidators'
 import { IUserOptionalProps } from '../../entities/User'
 import {auth, firestore} from '../../firebase';
 
@@ -157,7 +157,7 @@ function SignUpStepAuth({ onNextClicked, isLast }: Props) {
                 fullWidth
                 name={PASSWORD}
                 component={TextField}
-                validate={composeValidators(required, minPasswordLength)}
+                validate={composeValidators(required, minNewPasswordLength)}
               />
             </div>
 
