@@ -75,8 +75,7 @@ function SignUpStepPayment({
       try {
         const confirmFn = httpsCallable(functions, 'confirmCheckoutSession')
         const response = await confirmFn({
-          sessionId,
-          origin: window.origin
+          sessionId
         })
         const data = response.data as { confirmationNumber: string }
         setConfirmationNumber(data.confirmationNumber)
@@ -115,7 +114,6 @@ function SignUpStepPayment({
       const createSessionFn = httpsCallable(functions, 'createCheckoutSession')
       const response = await createSessionFn({
         description: `Annual membership for Belmont Runners. name: ${displayName} email: ${email} uid: ${uid}`,
-        origin: window.origin,
         returnUrl: `${window.origin}/join?session_id={CHECKOUT_SESSION_ID}`,
         customerEmail: email
       })

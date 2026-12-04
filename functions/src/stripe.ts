@@ -11,18 +11,14 @@ const {
 import dayjs from 'dayjs'
 import utc from 'dayjs/plugin/utc'
 dayjs.extend(utc)
-const _ = require('underscore')
-
 interface CreateCheckoutSessionParams {
   description: string
-  origin: string
   returnUrl: string
   customerEmail: string
 }
 
 interface ConfirmCheckoutSessionParams {
   sessionId: string
-  origin: string
 }
 
 interface StripeConfig {
@@ -43,12 +39,10 @@ const Stripe = (admin: Admin.app.App, config: StripeConfig) => {
 
   const firestore = admin.firestore()
 
-  const getStripeInstance = (origin: string) => {
-    const isLocal =
-      _.isString(origin) &&
-      (origin.indexOf('localhost') > -1 || origin.indexOf('127.0.0.1') > -1)
-    const isProduction = !isLocal
-    info({ isProduction, origin })
+  const getStripeInstance = () => {
+    const isEmulator = process.env.FUNCTIONS_EMULATOR === 'true'
+    const isProduction = !isEmulator
+    info({ isProduction, isEmulator })
     return isProduction ? stripeLive : stripeTest
   }
 
@@ -63,7 +57,7 @@ const Stripe = (admin: Admin.app.App, config: StripeConfig) => {
     info('createCheckoutSession() called.', 'data:', data)
 
     const uid = assertAuth(context)
-    const { description, origin, returnUrl, customerEmail } = data
+    const { description, returnUrl, customerEmail } = data
 
     const userDataRef = firestore.doc(`users/${uid}`)
     const userDoc = await userDataRef.get()
@@ -86,7 +80,7 @@ const Stripe = (admin: Admin.app.App, config: StripeConfig) => {
     if (!Number.isInteger(amount) || amount <= 0) {
       throw new https.HttpsError('internal', 'Invalid membership fee configuration.')
     }
-    const stripe = getStripeInstance(origin)
+    const stripe = getStripeInstance()
 
     try {
       // Using 'as any' because stripe SDK v8 types don't include embedded checkout fields,
@@ -121,8 +115,8 @@ const Stripe = (admin: Admin.app.App, config: StripeConfig) => {
     info('confirmCheckoutSession() called.', 'data:', data)
 
     const uid = assertAuth(context)
-    const { sessionId, origin } = data
-    const stripe = getStripeInstance(origin)
+    const { sessionId } = data
+    const stripe = getStripeInstance()
 
     let session
     try {
