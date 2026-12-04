@@ -1,5 +1,7 @@
 import React from 'react'
-import { APIProvider, Map as GoogleMap } from '@vis.gl/react-google-maps'
+import { APIProvider, Map as GoogleMap, Marker } from '@vis.gl/react-google-maps'
+import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined'
+import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 
 const MAP_CENTER = { lat: 37.5214784, lng: -122.26 }
 
@@ -22,26 +24,41 @@ function MapComponent() {
             streetViewControl={false}
             zoomControl={false}
             fullscreenControl={false}
-            style={{ width: '100%', height: '600px' }}
-          />
+            style={{ width: '100%', height: '400px' }}
+          >
+            <Marker position={MAP_CENTER} title="Belmont Runners" />
+          </GoogleMap>
         </APIProvider>
       </div>
 
       <div className="home_details">
         <div className="container">
           <div className="box_home_details">
-            <div className="media">
-              <div className="d-flex">
-                <i className="lnr lnr-envelope" />
+            <h3 className="contact_card_title">Get in Touch</h3>
+            <div className="contact_card_row">
+              <div className="contact_card_icon">
+                <EmailOutlinedIcon fontSize="small" />
               </div>
-              <div className="media-body">
+              <div>
                 <h4>
                   <a
-                      href='mailto:info@belmontrunners.com'
-                      target='_blank'
-                      rel='noreferrer noopener'>info@belmontrunners.com</a>
+                    href="mailto:info@belmontrunners.com"
+                    target="_blank"
+                    rel="noreferrer noopener"
+                  >
+                    info@belmontrunners.com
+                  </a>
                 </h4>
-                <p>Send us your query anytime!</p>
+                <p>Send us your question anytime!</p>
+              </div>
+            </div>
+            <div className="contact_card_row">
+              <div className="contact_card_icon">
+                <PlaceOutlinedIcon fontSize="small" />
+              </div>
+              <div>
+                <h4>Belmont &amp; Mid-Peninsula, CA</h4>
+                <p>Weekly runs across local trails and roads</p>
               </div>
             </div>
           </div>
