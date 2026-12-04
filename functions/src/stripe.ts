@@ -173,63 +173,83 @@ const Stripe = (admin: Admin.app.App, config: StripeConfig) => {
     }
 
     const confirmationNumber = session.payment_intent as string
+    if (!confirmationNumber || typeof confirmationNumber !== 'string') {
+      throw new https.HttpsError('failed-precondition', 'Missing payment intent identifier.')
+    }
 
-    // Idempotency: check if this payment was already confirmed
-    const userDataRef = firestore.doc(`users/${uid}`)
-    const transactionsRef = firestore.doc(`users/${uid}/transactions/${dayjs().utc().format()}`)
-    const transactionsLastRef = firestore.doc(`users/${uid}/transactions/latest`)
+    const userDataRef = firestore.collection('users').doc(uid)
+    const transactionRef = userDataRef.collection('transactions').doc(confirmationNumber)
+    const transactionsLastRef = userDataRef.collection('transactions').doc('latest')
 
-    const existingLatest = await transactionsLastRef.get()
-    if (existingLatest.exists && existingLatest.data()?.confirmationNumber === confirmationNumber) {
+    const { alreadyConfirmed, userDataJS } = await firestore.runTransaction(async (tx) => {
+      const [existingTx, existingLatest, userDoc] = await Promise.all([
+        tx.get(transactionRef),
+        tx.get(transactionsLastRef),
+        tx.get(userDataRef)
+      ])
+
+      if (
+        existingTx.exists ||
+        (existingLatest.exists && existingLatest.data()?.confirmationNumber === confirmationNumber)
+      ) {
+        return { alreadyConfirmed: true, userDataJS: undefined }
+      }
+
+      if (!userDoc.exists || !userDoc.data()) {
+        throw new https.HttpsError('not-found', 'User record not found.')
+      }
+
+      const currentUserData: User = userDoc.data() as User
+      const { membershipExpiresAt } = currentUserData
+
+      let newMembershipExpiresAt
+      const yearFromNow = dayjs().add(1, 'year')
+      if (membershipExpiresAt) {
+        const membershipExpiresAtPlusOneYear = dayjs(membershipExpiresAt).add(1, 'year')
+        if (membershipExpiresAtPlusOneYear.isBefore(yearFromNow)) {
+          newMembershipExpiresAt = yearFromNow
+        } else {
+          newMembershipExpiresAt = membershipExpiresAtPlusOneYear
+        }
+      } else {
+        newMembershipExpiresAt = yearFromNow
+      }
+
+      const amount = session.amount_total || 0
+      const values = {
+        stripeResponse: { sessionId: session.id, paymentIntentId: confirmationNumber },
+        paidAt: dayjs().utc().format(),
+        paidAmount: amount / 100,
+        confirmationNumber
+      }
+
+      tx.set(transactionRef, values)
+      tx.set(transactionsLastRef, values)
+      tx.set(userDataRef, {
+        notInterestedInBecomingAMember: false,
+        membershipExpiresAt: newMembershipExpiresAt.utc().format()
+      }, { merge: true })
+
+      return { alreadyConfirmed: false, userDataJS: currentUserData }
+    })
+
+    if (alreadyConfirmed) {
       info('Payment already confirmed.', { confirmationNumber })
       return { confirmationNumber }
     }
 
-    const userDoc = await userDataRef.get()
-    const userDataJS: User = userDoc.data() as User
-    const { membershipExpiresAt } = userDataJS
-
-    let newMembershipExpiresAt
-    const yearFromNow = dayjs().add(1, 'year')
-    if (membershipExpiresAt) {
-      const membershipExpiresAtPlusOneYear = dayjs(membershipExpiresAt).add(1, 'year')
-      if (membershipExpiresAtPlusOneYear.isBefore(yearFromNow)) {
-        newMembershipExpiresAt = yearFromNow
-      } else {
-        newMembershipExpiresAt = membershipExpiresAtPlusOneYear
-      }
-    } else {
-      newMembershipExpiresAt = yearFromNow
-    }
-
-    const amount = session.amount_total || 0
-    const values = {
-      stripeResponse: { sessionId: session.id, paymentIntentId: confirmationNumber },
-      paidAt: dayjs().utc().format(),
-      paidAmount: amount / 100,
-      confirmationNumber
-    }
-
-    await Promise.all([
-      transactionsRef.set(values),
-      transactionsLastRef.set(values),
-      userDataRef.set({
-        notInterestedInBecomingAMember: false,
-        membershipExpiresAt: newMembershipExpiresAt.utc().format()
-      }, { merge: true })
-    ])
-      .then(() =>
-        firestore.collection('mail').add({
-          toUids: [userDataJS.uid],
-          bcc: 'membership@belmontrunners.com',
-          template: {
-            name: "welcome",
-            data: {
-              displayName: userDataJS.displayName,
-            },
+    if (userDataJS) {
+      await firestore.collection('mail').add({
+        toUids: [userDataJS.uid],
+        bcc: 'membership@belmontrunners.com',
+        template: {
+          name: 'welcome',
+          data: {
+            displayName: userDataJS.displayName,
           },
-        })
-      )
+        },
+      })
+    }
 
     info('checkout session confirmed.', { confirmationNumber })
     return { confirmationNumber }

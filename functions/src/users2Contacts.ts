@@ -53,7 +53,13 @@ const Users2Contacts = (admin: Admin.app.App) => {
     Now we "promote" this subscriber to be a user.
      */
     contacts.forEach((contact: Contact) => {
+      if (!contact || typeof contact.email !== 'string') {
+        return
+      }
       const foundUser: User | undefined = users.find(user => {
+        if (typeof user.email !== 'string') {
+          return false
+        }
         // Do not "normalize" the email addresses since some users may have
         // created multiple different accounts with the same normalized email. 
         return contact.email.trim().toLowerCase() === user.email.trim().toLowerCase()
