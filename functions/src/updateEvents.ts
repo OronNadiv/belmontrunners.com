@@ -8,7 +8,6 @@ dayjs.extend(isBetween)
 dayjs.extend(objectSupport)
 
 const csv = require('csvtojson')
-const request = require('request')
 
 const SPREADSHEET_URL =
   'https://docs.google.com/spreadsheets/d/1FZOB291KWLoutpr0s6VeK5EtvuiQ8uhe497nOmWoqPA/export?format=csv&usp=sharing'
@@ -58,7 +57,12 @@ interface RawWeather {
 }
 
 const getEvents = async (): Promise<CSVEvent[]> => {
-  const rawEvents = await csv().fromStream(request.get(SPREADSHEET_URL))
+  const response = await fetch(SPREADSHEET_URL)
+  if (!response.ok) {
+    throw new Error(`Failed to fetch events spreadsheet: HTTP ${response.status}`)
+  }
+  const csvText = await response.text()
+  const rawEvents = await csv().fromString(csvText)
 
   return rawEvents
     .map((event: CSVEvent) => {

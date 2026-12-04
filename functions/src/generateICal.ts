@@ -6,9 +6,10 @@ import timezone from 'dayjs/plugin/timezone'
 dayjs.extend(utc)
 dayjs.extend(timezone)
 
-const request = require('request')
 const csv = require('csvtojson')
 const ICAL_LINK = 'https://www.belmontrunners.com/public/basic.ical'
+const SPREADSHEET_URL =
+  'https://docs.google.com/spreadsheets/d/1FZOB291KWLoutpr0s6VeK5EtvuiQ8uhe497nOmWoqPA/export?format=csv&usp=sharing'
 
 interface GetDescriptionParams {
   description: string
@@ -53,11 +54,12 @@ const GenerateICal = () =>
         timezone: 'America/Los_Angeles'
       })
 
-      const events: EventEX[] = await csv().fromStream(
-        request.get(
-          'https://docs.google.com/spreadsheets/d/1FZOB291KWLoutpr0s6VeK5EtvuiQ8uhe497nOmWoqPA/export?format=csv&usp=sharing'
-        )
-      )
+      const response = await fetch(SPREADSHEET_URL)
+      if (!response.ok) {
+        throw new Error(`Failed to fetch events spreadsheet: HTTP ${response.status}`)
+      }
+      const csvText = await response.text()
+      const events: EventEX[] = await csv().fromString(csvText)
       events
         .filter(event => event.year && event.month && event.day)
         .map(event => {
