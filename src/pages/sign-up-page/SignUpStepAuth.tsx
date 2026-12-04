@@ -60,8 +60,7 @@ function SignUpStepAuth({ onNextClicked, isLast }: Props) {
     setIsSigningUp(true)
 
     try {
-      const user = await createUserWithEmailAndPassword(auth, email, password)
-      console.log('calling updateProfile', user)
+      await createUserWithEmailAndPassword(auth, email, password)
       if (!auth.currentUser) {
         throw new Error('auth.currentUser is falsify')
       }
@@ -104,7 +103,6 @@ function SignUpStepAuth({ onNextClicked, isLast }: Props) {
   }
 
   const handleSignUpWithEmail = async (values: { [DISPLAY_NAME]: string, [EMAIL]: string, [PASSWORD]: string }) => {
-    console.log('handleSignUpWithEmail called.  Values:', values)
     await signUp(values[DISPLAY_NAME], values[EMAIL], values[PASSWORD])
   }
 
