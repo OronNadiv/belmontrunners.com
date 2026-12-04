@@ -67,16 +67,10 @@ export const contacts2MailChimpCronJob = functions
     try {
       const contacts2MailChimp = Contacts2MailChimp(admin, mailchimpApiKey.value())
       await contacts2MailChimp()
-      info('Calling process.exit(0)')
-      setTimeout(function () {
-        process.exit(0)
-      }, 5000)
+      info('contacts2MailChimpCronJob: done')
     } catch (err) {
       error('While calling contacts2MailChimpCronJob', { err })
-      info('Calling process.exit(1)')
-      setTimeout(function () {
-        process.exit(1)
-      }, 5000)
+      throw err
     }
   })
 
@@ -159,12 +153,18 @@ export const deleteUser = functions
       )
     }
     const currentUID = context.auth.uid
-    const targetUID = data.uid
+    const targetUID = data && typeof data.uid === 'string' ? data.uid.trim() : ''
+    if (!targetUID || targetUID.length > 128 || targetUID.includes('/')) {
+      throw new functions.https.HttpsError(
+        'invalid-argument',
+        'A valid uid is required.'
+      )
+    }
     let targetEmail
     if (targetUID !== currentUID) {
       const { docUsersDelete, docUser } = await props({
-        docUsersDelete: firestore.doc('permissions/usersDelete').get(),
-        docUser: firestore.doc(`users/${targetUID}`).get()
+        docUsersDelete: firestore.collection('permissions').doc('usersDelete').get(),
+        docUser: firestore.collection('users').doc(targetUID).get()
       })
       const usersDelete = docUsersDelete.data()
       const allowDelete = usersDelete && usersDelete[currentUID]

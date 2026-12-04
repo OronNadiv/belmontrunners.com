@@ -17,7 +17,7 @@ import { connect } from 'react-redux'
 import { PASSWORD } from '../../fields'
 import { Field, Form } from 'react-final-form'
 import { IRedisState } from '../../entities/User'
-import { required, minPasswordLength, composeValidators } from '../../utilities/formValidators'
+import { required, minPasswordLength, minNewPasswordLength, composeValidators } from '../../utilities/formValidators'
 
 const PASSWORD1 = 'password1'
 const PASSWORD2 = 'password2'
@@ -140,7 +140,7 @@ function ChangePasswordDialog({ onClose, firebaseUser }: Props) {
                       fullWidth
                       name={PASSWORD1}
                       component={TextField}
-                      validate={composeValidators(required, minPasswordLength)}
+                      validate={composeValidators(required, minNewPasswordLength)}
                     />
 
                     <Field
@@ -150,7 +150,7 @@ function ChangePasswordDialog({ onClose, firebaseUser }: Props) {
                       fullWidth
                       name={PASSWORD2}
                       component={TextField}
-                      validate={composeValidators(required, minPasswordLength)}
+                      validate={composeValidators(required, minNewPasswordLength)}
                     />
                   </div>
                 )}
