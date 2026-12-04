@@ -16,6 +16,7 @@
     "shell": "npm run build && firebase functions:shell",
     "sendMembershipRemindersCMD": "npm run build && node lib/sendMembershipRemindersCMD.js",
     "start": "npm run shell",
+    "test": "jest",
     "users2ContactsCMD": "npm run build && node lib/users2ContactsCMD.js",
     "updateEventsCMD": "npm run build && node lib/updateEventsCMD.js"
   },
@@ -40,6 +41,7 @@
   },
   "devDependencies": {
     "@types/bluebird": "^3.5.42",
+    "@types/jest": "^30.0.0",
     "@types/luxon": "^2.3.1",
     "@types/md5": "^2.3.6",
     "@types/node": "^22.0.0",
@@ -48,8 +50,10 @@
     "@typescript-eslint/parser": "^8.56.1",
     "eslint": "^10.0.2",
     "firebase-functions-test": "^0.3.3",
+    "jest": "^30.5.2",
     "json-to-ts": "^1.7.0",
     "rrule": "^2.6.9",
+    "ts-jest": "^29.4.15",
     "typescript": "^5.9.3"
   },
   "private": true
