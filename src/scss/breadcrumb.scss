@@ -3,15 +3,26 @@
 /* Home Banner Area css
 ============================================================================================ */
 .home_banner_area{
+	position: relative;
 	z-index: 1;
-	min-height: 900px;
+	min-height: clamp(540px, 78vh, 760px);
 	display: flex;
-	// background: url(../img/banner/home-banner.jpg) no-repeat scroll center center;
 	background: url(../img/banner/welcome4.jpg) no-repeat scroll center center;
 	background-size: cover;
+	overflow: hidden;
+	&::before{
+		content: "";
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(180deg, rgba(15, 23, 42, 0.58) 0%, rgba(15, 23, 42, 0.48) 50%, rgba(15, 23, 42, 0.72) 100%);
+		z-index: 0;
+	}
 	.banner_inner{
+		position: relative;
+		z-index: 1;
 		width: 100%;
 		display: flex;
+		padding: 120px 0 80px;
 		.container{
 			vertical-align: middle;
 			align-self: center;
@@ -21,28 +32,84 @@
 			vertical-align: middle;
 			align-self: center;
 			text-align: center;
-			h2{
-				margin-top: 0px;
-				font-size: 48px;
-				font-weight: bold;
-				font-family: $hee;
-				line-height: 54px;
+			max-width: 760px;
+			margin: 0 auto;
+			.banner_eyebrow{
+				display: inline-block;
+				padding: 6px 16px;
+				margin-bottom: 20px;
+				border-radius: 9999px;
+				font-family: $rob;
+				font-size: 0.85rem;
+				font-weight: 600;
+				letter-spacing: 0.04em;
 				text-transform: uppercase;
-				margin-bottom: 15px;
+				color: #e0e7ff;
+				background: rgba(255, 255, 255, 0.14);
+				border: 1px solid rgba(255, 255, 255, 0.28);
+				backdrop-filter: blur(8px);
+			}
+			h1, h2{
+				margin-top: 0px;
+				font-size: clamp(2.25rem, 5vw, 3.75rem);
+				font-weight: 800;
+				font-family: $hee;
+				line-height: 1.1;
+				letter-spacing: -0.03em;
+				color: #fff;
+				text-transform: none;
+				margin-bottom: 18px;
 			}
 			p{
-				color: #f9f9ff;
+				color: rgba(255, 255, 255, 0.9);
 				font-family: $rob;
-				max-width: 680px;
-				font-size: 16px;
-				line-height: 26px;
-				margin: 0px auto 35px;
+				max-width: 620px;
+				font-size: clamp(1rem, 2vw, 1.2rem);
+				line-height: 1.6;
+				margin: 0px auto 32px;
+			}
+			.banner_actions{
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: center;
+				gap: 14px;
+			}
+			.hero_btn{
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				padding: 13px 28px;
+				border-radius: 9999px;
+				font-family: $rob;
+				font-size: 0.95rem;
+				font-weight: 600;
+				text-decoration: none;
+				transition: transform 200ms ease, background-color 200ms ease, box-shadow 200ms ease;
+				&:hover{
+					transform: translateY(-1px);
+				}
+			}
+			.hero_btn_primary{
+				background: var(--br-primary, #4f46e5);
+				color: #ffffff;
+				box-shadow: 0 10px 24px -6px rgba(79, 70, 229, 0.65);
+				&:hover{
+					background: var(--br-primary-dark, #3730a3);
+					color: #ffffff;
+				}
+			}
+			.hero_btn_secondary{
+				background: rgba(255, 255, 255, 0.14);
+				color: #ffffff;
+				border: 1px solid rgba(255, 255, 255, 0.45);
+				backdrop-filter: blur(8px);
+				&:hover{
+					background: rgba(255, 255, 255, 0.24);
+					color: #ffffff;
+				}
 			}
 			.banner_map_img{
 				text-align: right;
-			}
-			.banner_btn{
-
 			}
 		}
 	}

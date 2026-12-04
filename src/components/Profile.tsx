@@ -30,9 +30,10 @@ interface Props {
   allowUsersPage: boolean
   allowContactsPage: boolean
   userData: any
+  isLightSurface?: boolean
 }
 
-function Profile({allowUsersPage, allowContactsPage, userData}: Props) {
+function Profile({ allowUsersPage, allowContactsPage, userData, isLightSurface = false }: Props) {
   const navigate = useNavigate()
   const anchorRef: any = React.useRef(null)
   const [open, setOpen] = React.useState(false)
@@ -98,10 +99,14 @@ function Profile({allowUsersPage, allowContactsPage, userData}: Props) {
       >
         <Avatar sx={{
           cursor: 'pointer',
-          width: 40,
-          height: 40,
-          backgroundColor: 'rgb(98, 71, 234)',
-          fontSize: 13.33333
+          width: 36,
+          height: 36,
+          backgroundColor: 'var(--br-primary, #4f46e5)',
+          fontSize: 13,
+          fontWeight: 600,
+          border: isLightSurface
+            ? '2px solid rgba(79, 70, 229, 0.2)'
+            : '2px solid rgba(255, 255, 255, 0.7)'
         }} src={avatarUrl}>
           {
             !avatarUrl &&
@@ -111,9 +116,9 @@ function Profile({allowUsersPage, allowContactsPage, userData}: Props) {
         </Avatar>
         <div>
           {open ? (
-            <ArrowDropUpIcon sx={{ color: '#fff', height: 24, width: 24 }} />
+            <ArrowDropUpIcon sx={{ color: isLightSurface ? 'var(--br-heading, #0f172a)' : '#ffffff', height: 22, width: 22 }} />
           ) : (
-            <ArrowDropDownIcon sx={{ color: '#fff', height: 24, width: 24 }} />
+            <ArrowDropDownIcon sx={{ color: isLightSurface ? 'var(--br-heading, #0f172a)' : '#ffffff', height: 22, width: 22 }} />
           )}
         </div>
       </div>
@@ -126,25 +131,34 @@ function Profile({allowUsersPage, allowContactsPage, userData}: Props) {
       >
         {({TransitionProps}) => (
           <Grow {...TransitionProps} style={{transformOrigin: 'center top'}}>
-            <Paper id="menu-list-grow">
+            <Paper
+              id="menu-list-grow"
+              sx={{
+                mt: 1,
+                borderRadius: '12px',
+                border: '1px solid var(--br-border, #e2e8f0)',
+                boxShadow: '0 10px 30px -10px rgba(15, 23, 42, 0.16)',
+                minWidth: 168
+              }}
+            >
               <ClickAwayListener onClickAway={handleClose('')}>
-                <MenuList>
+                <MenuList sx={{ py: 0.75 }}>
                   <MenuItem
                     onClick={handleClose(PROFILE)}
-                    sx={{ padding: '10px 40px' }}
+                    sx={{ padding: '10px 20px', fontSize: '0.92rem' }}
                   >
                     Profile
                   </MenuItem>
                   <MenuItem
                     onClick={handleClose(ACCOUNT)}
-                    sx={{ padding: '10px 40px' }}
+                    sx={{ padding: '10px 20px', fontSize: '0.92rem' }}
                   >
                     Account
                   </MenuItem>
                   {allowUsersPage && (
                     <MenuItem
                       onClick={handleClose(USERS)}
-                      sx={{ padding: '10px 40px' }}
+                      sx={{ padding: '10px 20px', fontSize: '0.92rem' }}
                     >
                       Users
                     </MenuItem>
@@ -152,19 +166,19 @@ function Profile({allowUsersPage, allowContactsPage, userData}: Props) {
                   {allowContactsPage && (
                     <MenuItem
                       onClick={handleClose(CONTACTS)}
-                      sx={{ padding: '10px 40px' }}
+                      sx={{ padding: '10px 20px', fontSize: '0.92rem' }}
                     >
                       Contacts
                     </MenuItem>
                   )}
-                  <Divider />
+                  <Divider sx={{ my: 0.5 }} />
                   <MenuItem
                     onClick={event => signOut(auth).then(
                       function (){
                         handleClose(ROOT)(event)
                       }
                     )}
-                    sx={{ padding: '10px 40px' }}
+                    sx={{ padding: '10px 20px', fontSize: '0.92rem' }}
                   >
                     Sign out
                   </MenuItem>
@@ -181,7 +195,8 @@ function Profile({allowUsersPage, allowContactsPage, userData}: Props) {
 Profile.propTypes = {
   allowUsersPage: PropTypes.bool.isRequired,
   allowContactsPage: PropTypes.bool.isRequired,
-  userData: PropTypes.object.isRequired
+  userData: PropTypes.object.isRequired,
+  isLightSurface: PropTypes.bool
 }
 
 const mapStateToProps = ({currentUser: {permissions, firebaseUser, userData}}: IRedisState) => {

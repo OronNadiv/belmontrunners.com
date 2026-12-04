@@ -156,7 +156,7 @@
     margin-left: 0px;
   }
   .home_banner_area {
-    min-height: 700px;
+    min-height: 520px;
   }
   .event_time_inner .event_text {
     padding-left: 25px;
@@ -176,10 +176,11 @@
 
 @media (max-width: 767px) {
   .home_banner_area {
-    min-height: 500px;
+    min-height: 480px;
   }
   .home_banner_area .banner_inner {
-    min-height: 500px;
+    min-height: 480px;
+    padding: 96px 0 64px;
   }
   .home_banner_area .banner_inner .banner_content {
     margin-top: 0px;
@@ -222,14 +223,15 @@
   /* Home Banner Area css
 ============================================================================================ */
   .home_banner_area .banner_inner .banner_content h2 {
-    font-size: 28px;
-    line-height: 38px;
+    font-size: 2.25rem;
+    line-height: 1.15;
   }
   .home_banner_area {
-    min-height: 500px;
+    min-height: 460px;
   }
   .home_banner_area .banner_inner {
-    min-height: 500px;
+    min-height: 460px;
+    padding: 92px 0 56px;
   }
   .home_banner_area .banner_inner .banner_content img {
     display: none;
