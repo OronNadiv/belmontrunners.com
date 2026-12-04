@@ -13,7 +13,20 @@ export default function createStore(initialState = {}) {
         serializableCheck: false,
         immutableCheck: false,
       }).concat(
-        LogRocket.reduxMiddleware()
+        LogRocket.reduxMiddleware({
+          actionSanitizer: (action) => ({ type: action.type }),
+          stateSanitizer: (state) => ({
+            ...state,
+            currentUser: state.currentUser
+              ? {
+                  isCurrentUserLoading: state.currentUser.isCurrentUserLoading,
+                  isCurrentUserLoaded: state.currentUser.isCurrentUserLoaded,
+                  hasFirebaseUser: Boolean(state.currentUser.firebaseUser),
+                  userDataUpdating: state.currentUser.userDataUpdating
+                }
+              : undefined
+          })
+        })
       ),
   })
 }
