@@ -45,20 +45,24 @@ const Contacts2MailChimp = (admin: Admin.app.App, apiKey: string) => {
       }
       return mailChimpContact
     })
+    const basicAuth = Buffer.from(`username:${apiKey}`).toString('base64')
     await each(body, async (mailChimpContact: MailChimpContact) => {
       try {
-        const url = `https://username:${apiKey}@us3.api.mailchimp.com/3.0/lists/7cffd16da0/members/${md5(
-            mailChimpContact.email_address.toLowerCase()
-        )}`;
+        const url = `https://us3.api.mailchimp.com/3.0/lists/7cffd16da0/members/${md5(
+          mailChimpContact.email_address.toLowerCase()
+        )}`
         await got.put(url, {
+          headers: {
+            Authorization: `Basic ${basicAuth}`
+          },
           json: { ...mailChimpContact, status_if_new: 'subscribed' }
         })
-        console.info('done PUT:', mailChimpContact.email_address)
+        console.info('done PUT.')
       } catch (err: any) {
-        console.error(
-          'error PUT:',
-          err && err.error ? err.error : err
-        )
+        console.error('error PUT:', {
+          statusCode: err && err.response ? err.response.statusCode : undefined,
+          code: err ? err.code : undefined
+        })
       }
     })
   }
