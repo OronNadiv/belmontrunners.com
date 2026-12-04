@@ -29,6 +29,7 @@ import dayjs from 'dayjs'
 import { ROOT } from '../../urls'
 import { Navigate } from 'react-router-dom'
 import { ExportToCsv } from 'export-to-csv'
+import { sanitizeCsvValue } from '../../utilities/csvSanitizer'
 // @ts-ignore
 import { parseFullName } from 'parse-full-name'
 import SearchBox from '../../components/SearchBox'
@@ -74,9 +75,9 @@ function ContactsPage({ firebaseUser, allowRead }: Props) {
       const email = itemJS.email
       const name = parseFullName(displayName)
       return {
-        'Email Address': email,
-        'First Name': name.first || '',
-        'Last Name': name.last || ''
+        'Email Address': sanitizeCsvValue(email || ''),
+        'First Name': sanitizeCsvValue(name.first || ''),
+        'Last Name': sanitizeCsvValue(name.last || '')
       }
     })
     csvExporter.generateCsv(items.toJS())

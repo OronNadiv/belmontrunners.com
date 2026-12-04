@@ -34,6 +34,7 @@ import { ROOT } from '../../urls'
 import { Navigate } from 'react-router-dom'
 import ConfirmDeletion from './ConfirmDeletion'
 import calc from '../../utilities/membershipUtils'
+import { sanitizeCsvValue } from '../../utilities/csvSanitizer'
 import { firestore, functions } from '../../firebase'
 import { useWindowDimensions } from '../../utilities/getWindowDimentions';
 
@@ -347,6 +348,15 @@ function UsersPage({ firebaseUser, allowDelete, allowRead, allowWrite }: Props) 
               print: false,
               rowsPerPage: 100,
               tableBodyMaxHeight: `${height/1.5}px`,
+              onDownload: (buildHead, buildBody, cols, tableData) => {
+                const safeData = tableData.map((entry: any) => ({
+                  ...entry,
+                  data: Array.isArray(entry.data)
+                    ? entry.data.map((cell: any) => sanitizeCsvValue(cell))
+                    : entry.data
+                }))
+                return `\uFEFF${buildHead(cols)}${buildBody(safeData)}`
+              },
               // eslint-disable-next-line react/display-name
               customToolbarSelect: (selectedRows) => {
                 const { dataIndex } = selectedRows.data[0]
