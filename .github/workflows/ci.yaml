@@ -20,6 +20,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --legacy-peer-deps
+      - run: npm run lint
       - run: npm run build
       - run: npm ci --prefix functions --legacy-peer-deps
       - run: npm run lint --prefix functions

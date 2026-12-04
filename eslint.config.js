@@ -1,7 +1,9 @@
-import tseslint from '@typescript-eslint/eslint-plugin'
-import tsparser from '@typescript-eslint/parser'
+const tseslint = require('@typescript-eslint/eslint-plugin')
+const tsparser = require('@typescript-eslint/parser')
+const react = require('eslint-plugin-react')
+const reactHooks = require('eslint-plugin-react-hooks')
 
-export default [
+module.exports = [
   {
     files: ['src/**/*.{ts,tsx}'],
     languageOptions: {
@@ -15,7 +17,9 @@ export default [
       }
     },
     plugins: {
-      '@typescript-eslint': tseslint
+      '@typescript-eslint': tseslint,
+      react,
+      'react-hooks': reactHooks
     },
     rules: {
       // Strict errors
@@ -24,7 +28,6 @@ export default [
       '@typescript-eslint/no-namespace': 'error',
       'no-param-reassign': 'error',
       '@typescript-eslint/triple-slash-reference': 'error',
-      '@typescript-eslint/no-unnecessary-type-assertion': 'warn',
       'no-labels': 'error',
       'no-cond-assign': 'error',
       'no-new-wrappers': 'error',
@@ -41,11 +44,21 @@ export default [
       '@typescript-eslint/no-empty-interface': 'warn',
       'no-var': 'warn',
       eqeqeq: 'warn',
-      'prefer-for-of': 'warn',
-      'prefer-const': 'warn'
+      '@typescript-eslint/prefer-for-of': 'warn',
+      'prefer-const': 'warn',
+      'react-hooks/exhaustive-deps': 'warn'
     }
   },
   {
-    ignores: ['build/**', 'node_modules/**', 'functions/**']
+    ignores: [
+      'public/js/**',
+      'public/vendors/**',
+      'dist/**',
+      'original/**',
+      'build/**',
+      'eventure/**',
+      'node_modules/**',
+      'functions/**'
+    ]
   }
 ]
