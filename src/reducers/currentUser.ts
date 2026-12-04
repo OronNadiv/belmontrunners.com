@@ -143,10 +143,6 @@ export const fetchCurrentUser: IFetchCurrentUser = () => {
               console.error(error)
               console.error('email verification.', error)
             }
-            console.log(
-              'auth.currentUser:',
-              auth.currentUser
-            )
             const createdAt: string = dayjs(creationTime)
               .utc()
               .format()

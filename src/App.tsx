@@ -73,7 +73,32 @@ interface Props {
 
 function App({ fetchCurrentUser, firebaseUser }: Props) {
   useEffect(() => {
-    LogRocket.init('qv4xmc/belmont-runners')
+    LogRocket.init('qv4xmc/belmont-runners', {
+      shouldCaptureIP: false,
+      console: {
+        isEnabled: {
+          log: false,
+          debug: false
+        }
+      },
+      dom: {
+        inputSanitizer: true,
+        textSanitizer: true
+      },
+      network: {
+        requestSanitizer: (request) => {
+          if (request.headers && request.headers.Authorization) {
+            request.headers.Authorization = '[REDACTED]'
+          }
+          request.body = undefined
+          return request
+        },
+        responseSanitizer: (response) => {
+          response.body = undefined
+          return response
+        }
+      }
+    })
     setupLogRocketReact(LogRocket)
     fetchCurrentUser()
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -83,11 +108,7 @@ function App({ fetchCurrentUser, firebaseUser }: Props) {
   useEffect(() => {
     if (prevFirebaseUser !== firebaseUser) {
       if (firebaseUser) {
-        const userTraits = {
-          email: firebaseUser.email || '',
-          name: firebaseUser.displayName || ''
-        }
-        LogRocket.identify(firebaseUser.uid, userTraits)
+        LogRocket.identify(firebaseUser.uid)
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
