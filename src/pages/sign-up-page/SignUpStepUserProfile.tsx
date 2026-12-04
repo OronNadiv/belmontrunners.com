@@ -40,8 +40,6 @@ const SignUpStepUserProfile = ({
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const handleSubmitFunc = async (values: IUserOptionalProps) => {
-    console.log('submitting values:', JSON.stringify(values, null, 2))
-
     setIsSubmitting(true)
     try {
       await updateUserData(values, { merge: true })
