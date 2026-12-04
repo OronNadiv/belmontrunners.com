@@ -14,7 +14,6 @@ dayjs.extend(utc)
 const _ = require('underscore')
 
 interface CreateCheckoutSessionParams {
-  amountInCents: number
   description: string
   origin: string
   returnUrl: string
@@ -64,7 +63,7 @@ const Stripe = (admin: Admin.app.App, config: StripeConfig) => {
     info('createCheckoutSession() called.', 'data:', data)
 
     const uid = assertAuth(context)
-    const { amountInCents, description, origin, returnUrl, customerEmail } = data
+    const { description, origin, returnUrl, customerEmail } = data
 
     const userDataRef = firestore.doc(`users/${uid}`)
     const userDoc = await userDataRef.get()
@@ -83,7 +82,10 @@ const Stripe = (admin: Admin.app.App, config: StripeConfig) => {
       throw new https.HttpsError('internal', 'Already a member.')
     }
 
-    const amount: number = amountInCents || parseInt(config.membershipFeeInCents)
+    const amount: number = parseInt(config.membershipFeeInCents, 10)
+    if (!Number.isInteger(amount) || amount <= 0) {
+      throw new https.HttpsError('internal', 'Invalid membership fee configuration.')
+    }
     const stripe = getStripeInstance(origin)
 
     try {
@@ -137,6 +139,17 @@ const Stripe = (admin: Admin.app.App, config: StripeConfig) => {
     if (session.payment_status !== 'paid') {
       throw new https.HttpsError('failed-precondition',
         `Payment has not succeeded. Status: ${session.payment_status}`)
+    }
+
+    const expectedAmount: number = parseInt(config.membershipFeeInCents, 10)
+    if (!Number.isInteger(expectedAmount) || expectedAmount <= 0) {
+      throw new https.HttpsError('internal', 'Invalid membership fee configuration.')
+    }
+    if (session.amount_total !== expectedAmount || session.currency !== 'usd') {
+      throw new https.HttpsError(
+        'failed-precondition',
+        'Payment amount or currency does not match membership fee.'
+      )
     }
 
     const confirmationNumber = session.payment_intent as string

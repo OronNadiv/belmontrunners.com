@@ -114,7 +114,6 @@ function SignUpStepPayment({
     try {
       const createSessionFn = httpsCallable(functions, 'createCheckoutSession')
       const response = await createSessionFn({
-        amountInCents: totalAmount * 100,
         description: `Annual membership for Belmont Runners. name: ${displayName} email: ${email} uid: ${uid}`,
         origin: window.origin,
         returnUrl: `${window.origin}/join?session_id={CHECKOUT_SESSION_ID}`,
@@ -155,7 +154,7 @@ function SignUpStepPayment({
         setIsSubmitting(false)
       }
     }
-  }, [checkoutMounted, totalAmount, displayName, email, uid])
+  }, [checkoutMounted, displayName, email, uid])
 
   const getBody = () => {
     if (confirmationNumber) {
