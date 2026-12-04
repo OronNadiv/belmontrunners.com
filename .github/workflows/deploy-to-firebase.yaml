@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
 jobs:
   main:
     name: Deploy to Firebase
