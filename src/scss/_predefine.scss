@@ -19,15 +19,18 @@ a{
 }
 
 body{
-    line-height: 24px;
-    font-size: 14px;
+    line-height: 1.65;
+    font-size: 16px;
     font-family: $rob;
-    font-weight: normal;
-    color: $pfont;
+    font-weight: 400;
+    color: var(--br-text, $pfont);
+    background-color: var(--br-surface, #ffffff);
 }
-h1, h2, h3, h4, h5, h6{ 
-    font-family: $hee; 
-    font-weight: bold;
+h1, h2, h3, h4, h5, h6{
+    font-family: $hee;
+    font-weight: 700;
+    color: var(--br-heading, $dip);
+    letter-spacing: -0.02em;
 }
 
 button:focus{
@@ -36,14 +39,14 @@ button:focus{
 }
 
 .p_120{
-	padding-top: 120px;
-	padding-bottom: 120px;
+	padding-top: 88px;
+	padding-bottom: 88px;
 }
 .pad_top{
-	padding-top: 120px;
+	padding-top: 88px;
 }
 .pad_btm{
-	padding-bottom: 120px;
+	padding-bottom: 88px;
 }
 .mt-25{
 	margin-top: 25px;
@@ -73,23 +76,24 @@ button:focus{
 ============================================================================================ */
 .main_title{
 	text-align: center;
-	margin-bottom: 75px;
+	margin-bottom: 48px;
 	h2{
 		font-family: $hee;
-		font-size: 36px;
-		color: $dip;
-		font-weight: bold;
-		margin-bottom: 15px;
-		text-transform: uppercase;
+		font-size: clamp(1.75rem, 3vw, 2.25rem);
+		color: var(--br-heading, $dip);
+		font-weight: 700;
+		letter-spacing: -0.025em;
+		margin-bottom: 12px;
+		text-transform: none;
 	}
 	p{
-		font-size: 16px;
+		font-size: 1.05rem;
 		font-family: $rob;
-		line-height: 26px;
-		color: $pfont;
+		line-height: 1.65;
+		color: var(--br-muted, #64748b);
 		margin-bottom: 0px;
-		max-width: 570px;
-		font-weight: 300;
+		max-width: 600px;
+		font-weight: 400;
 		margin: auto;
 	}
 	&.white{
