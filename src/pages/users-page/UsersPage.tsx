@@ -319,7 +319,6 @@ function UsersPage({ firebaseUser, allowDelete, allowRead, allowWrite }: Props) 
                 setRowToDelete(undefined)
                 return
               }
-              console.log(`Deleting: ${JSON.stringify(row)}`)
               setIsSubmitting(true)
               await httpsCallable(functions, 'deleteUser')({ [UID]: row[UID] })
               console.log('Deleted successfully')
@@ -351,7 +350,6 @@ function UsersPage({ firebaseUser, allowDelete, allowRead, allowWrite }: Props) 
               customToolbarSelect: (selectedRows) => {
                 const { dataIndex } = selectedRows.data[0]
                 const row = rows[dataIndex]
-                console.log("uid:", row[UID], "displayName:", row[DISPLAY_NAME])
                 return allowDelete &&
                   <IconButton aria-label="Delete" disabled={isSubmitting} onClick={() => {
                     row && setRowToDelete(row)
