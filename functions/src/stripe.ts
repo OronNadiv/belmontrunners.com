@@ -29,6 +29,31 @@ interface StripeConfig {
   }
 }
 
+const ALLOWED_RETURN_ORIGINS = new Set([
+  'https://www.belmontrunners.com',
+  'https://belmontrunners.com',
+  'https://belmont-runners-1548537264040.web.app',
+  'https://belmont-runners-1548537264040.firebaseapp.com',
+  'http://localhost:3000',
+  'http://127.0.0.1:3000'
+])
+
+const validateReturnUrl = (rawUrl: unknown): string => {
+  if (typeof rawUrl !== 'string') {
+    throw new https.HttpsError('invalid-argument', 'Invalid return URL.')
+  }
+  let parsed: URL
+  try {
+    parsed = new URL(rawUrl)
+  } catch {
+    throw new https.HttpsError('invalid-argument', 'Invalid return URL.')
+  }
+  if (!ALLOWED_RETURN_ORIGINS.has(parsed.origin)) {
+    throw new https.HttpsError('invalid-argument', 'Disallowed return URL origin.')
+  }
+  return rawUrl
+}
+
 const Stripe = (admin: Admin.app.App, config: StripeConfig) => {
   const stripeLive = new StripeAPI(config.secretKeys.live, {
     apiVersion: '2020-08-27'
@@ -80,6 +105,7 @@ const Stripe = (admin: Admin.app.App, config: StripeConfig) => {
     if (!Number.isInteger(amount) || amount <= 0) {
       throw new https.HttpsError('internal', 'Invalid membership fee configuration.')
     }
+    const validatedReturnUrl = validateReturnUrl(returnUrl)
     const stripe = getStripeInstance()
 
     try {
@@ -101,13 +127,13 @@ const Stripe = (admin: Admin.app.App, config: StripeConfig) => {
         }],
         customer_email: customerEmail,
         metadata: { uid },
-        return_url: returnUrl,
+        return_url: validatedReturnUrl,
       } as any)
       info('checkout session created.', { id: session.id })
       return { clientSecret: (session as any).client_secret }
     } catch (err) {
       warn('checkout session create error.', { err })
-      throw new https.HttpsError('invalid-argument', JSON.stringify(err))
+      throw new https.HttpsError('invalid-argument', 'Unable to create checkout session.')
     }
   }
 

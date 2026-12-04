@@ -15,7 +15,7 @@ import { RESET_PASSWORD_SUCCESS } from '../../messages'
 import { PASSWORD } from '../../fields'
 import { Field, Form } from 'react-final-form'
 import { animateScroll } from 'react-scroll'
-import { minPasswordLength, required, composeValidators } from '../../utilities/formValidators'
+import { minNewPasswordLength, required, composeValidators } from '../../utilities/formValidators'
 import { confirmPasswordReset } from 'firebase/auth'
 
 const WEAK_PASSWORD = 'Password is too weak.'
@@ -108,7 +108,7 @@ function ResetPasswordPage() {
                   fullWidth
                   name={PASSWORD}
                   component={TextField}
-                  validate={composeValidators(required, minPasswordLength)}
+                  validate={composeValidators(required, minNewPasswordLength)}
                 />
               )}
             </DialogContent>
