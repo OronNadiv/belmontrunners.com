@@ -33,27 +33,48 @@ const fetchUserData = async () => {
 }
 
 const fetchPermissions = async () => {
+  const firebaseUser = auth.currentUser
+  if (!firebaseUser) {
+    return {
+      usersRead: {},
+      usersWrite: {},
+      usersDelete: {},
+      contactsRead: {},
+      contactsWrite: {}
+    }
+  }
+  const uid = firebaseUser.uid
   const permissionsRef = collection(firestore, "permissions");
 
+  const checkPermission = async (docName: string) => {
+    try {
+      const snap = await getDoc(doc(permissionsRef, docName))
+      const data = snap.data()
+      return data && data[uid] ? { [uid]: true } : {}
+    } catch {
+      return {}
+    }
+  }
+
   const [
-    docUsersRead,
-    docUsersWrite,
-    docUsersDelete,
-    docContactsRead,
-    docContactsWrite
+    usersRead,
+    usersWrite,
+    usersDelete,
+    contactsRead,
+    contactsWrite
   ] = await Promise.all([
-    getDoc(doc(permissionsRef, 'usersRead')),
-    getDoc(doc(permissionsRef, 'usersWrite')),
-    getDoc(doc(permissionsRef, 'usersDelete')),
-    getDoc(doc(permissionsRef, 'subscribersRead')),
-    getDoc(doc(permissionsRef, 'subscribersWrite'))
+    checkPermission('usersRead'),
+    checkPermission('usersWrite'),
+    checkPermission('usersDelete'),
+    checkPermission('subscribersRead'),
+    checkPermission('subscribersWrite')
   ])
   return {
-    usersRead: docUsersRead.data(),
-    usersWrite: docUsersWrite.data(),
-    usersDelete: docUsersDelete.data(),
-    contactsRead: docContactsRead.data(),
-    contactsWrite: docContactsWrite.data()
+    usersRead,
+    usersWrite,
+    usersDelete,
+    contactsRead,
+    contactsWrite
   }
 }
 

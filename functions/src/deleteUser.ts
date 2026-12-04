@@ -45,17 +45,25 @@ const DeleteUser =(admin: Admin.app.App, apiKey: string) => {
 
     const deleteFromMailChimp = async () => {
       try {
-        console.info(`deleteFromMailChimp called.  email: ${email}`)
-        const uri = `https://username:${apiKey}@us3.api.mailchimp.com/3.0/lists/7cffd16da0/members/${md5(
-            email.toLowerCase()
+        console.info('deleteFromMailChimp called.')
+        const uri = `https://us3.api.mailchimp.com/3.0/lists/7cffd16da0/members/${md5(
+          email.toLowerCase()
         )}`
-        await got.delete(uri)
+        const basicAuth = Buffer.from(`username:${apiKey}`).toString('base64')
+        await got.delete(uri, {
+          headers: {
+            Authorization: `Basic ${basicAuth}`
+          }
+        })
         console.info('deleteFromMailChimp complete successfully.')
       } catch (err: any) {
         if (err && err.response && err.response.statusCode === 404) {
-            console.warn('MailChimp returned 404.  message:', err.response.statusMessage)
+          console.warn('MailChimp returned 404.  message:', err.response.statusMessage)
         } else {
-          console.error('deleteFromMailChimp failed.', 'err:', err)
+          console.error('deleteFromMailChimp failed.', {
+            statusCode: err && err.response ? err.response.statusCode : undefined,
+            code: err ? err.code : undefined
+          })
         }
       }
     }

@@ -81,7 +81,15 @@ const getEvents = async (): Promise<CSVEvent[]> => {
 
 const getRawWeather = async (appId: string, cityId: string): Promise<RawWeather[]> => {
   type OpenWeatherMapResponse = { list: RawWeather[] };
-  const res = await got.get(`https://api.openweathermap.org/data/2.5/forecast?id=${cityId}&appid=${appId}&units=imperial`).json()
+  const res = await got
+    .get('https://api.openweathermap.org/data/2.5/forecast', {
+      searchParams: {
+        id: cityId,
+        appid: appId,
+        units: 'imperial'
+      }
+    })
+    .json()
   const data = res as OpenWeatherMapResponse
   return data.list
 }
@@ -94,8 +102,11 @@ const UpdateEvents = (admin: Admin.app.App, appId: string, cityId: string) => {
     let rawWeather: RawWeather[] = []
     try {
       rawWeather = await getRawWeather(appId, cityId)
-    } catch (err) {
-      console.error('while fetching weather.  err:', err)
+    } catch (err: any) {
+      console.error('while fetching weather.', {
+        statusCode: err && err.response ? err.response.statusCode : undefined,
+        code: err ? err.code : undefined
+      })
     }
 
     events.forEach((event: CSVEvent) => {
