@@ -42,7 +42,6 @@ function MyProfileForm({
   const userDataJS: IUser = userData.toJS()
 
   const handleSubmitFunc = async (values: IUserOptionalProps) => {
-    console.log('submitting values:', JSON.stringify(values, null, 2))
     try {
       onSubmitting(true)
       await Promise.all([
