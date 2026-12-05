@@ -1,3 +1,3 @@
-import { analytics, auth, firestore, functions } from './firebase'
+import { analytics, appCheck, auth, firestore, functions } from './firebase'
 
-export { analytics, auth, firestore, functions }
+export { analytics, appCheck, auth, firestore, functions }
