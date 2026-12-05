@@ -62,8 +62,10 @@ export const EventCard = styled('article')(({ theme }) => ({
     transform: 'translateY(-1px)'
   },
   [theme.breakpoints.down('md')]: {
-    flexDirection: 'column',
-    gap: '0.75rem',
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0, 1fr) auto',
+    alignItems: 'center',
+    gap: '0.65rem 0.75rem',
     padding: '1rem'
   }
 }))
@@ -83,6 +85,8 @@ export const DateBadge = styled('div')(({ theme }) => ({
   textAlign: 'center',
   alignSelf: 'flex-start',
   [theme.breakpoints.down('md')]: {
+    gridColumn: '1 / -1',
+    order: 1,
     width: '100%',
     minHeight: 0,
     flexDirection: 'row',
@@ -133,20 +137,27 @@ export const DateBadgeTime = styled('span')(({ theme }) => ({
   }
 }))
 
-export const EventDetailsColumn = styled('div')({
+export const EventDetailsColumn = styled('div')(({ theme }) => ({
   minWidth: 0,
   flex: 1,
   display: 'flex',
   flexDirection: 'column',
-  gap: '0.45rem'
-})
+  gap: '0.45rem',
+  [theme.breakpoints.down('md')]: {
+    display: 'contents'
+  }
+}))
 
-export const BadgeRow = styled('div')({
+export const BadgeRow = styled('div')(({ theme }) => ({
   display: 'flex',
   flexWrap: 'wrap',
   alignItems: 'center',
-  gap: '0.4rem'
-})
+  gap: '0.4rem',
+  [theme.breakpoints.down('md')]: {
+    gridColumn: '1 / -1',
+    order: 2
+  }
+}))
 
 export const EventTitle = styled('h4')(({ theme }) => ({
   margin: 0,
@@ -157,6 +168,8 @@ export const EventTitle = styled('h4')(({ theme }) => ({
   lineHeight: 1.3,
   letterSpacing: '-0.015em',
   [theme.breakpoints.down('md')]: {
+    gridColumn: '1 / -1',
+    order: 3,
     fontSize: '1.08rem',
     lineHeight: 1.28
   }
@@ -170,6 +183,8 @@ export const EventInfoLine = styled('div')(({ theme }) => ({
   lineHeight: 1.5,
   color: 'var(--br-text, #334155)',
   [theme.breakpoints.down('md')]: {
+    gridColumn: '1 / -1',
+    order: 4,
     fontSize: '0.88rem',
     lineHeight: 1.45
   }
@@ -181,7 +196,11 @@ export const ActionLinksRow = styled('div')(({ theme }) => ({
   gap: '0.5rem',
   marginTop: '0.35rem',
   [theme.breakpoints.down('md')]: {
-    marginTop: '0.2rem'
+    gridColumn: '1 / 2',
+    order: 6,
+    marginTop: 0,
+    alignItems: 'center',
+    alignSelf: 'center'
   }
 }))
 
@@ -202,6 +221,8 @@ export const EventImageStripButton = styled('button')(({ theme }) => ({
     boxShadow: '0 6px 16px -6px rgba(15, 23, 42, 0.2)'
   },
   [theme.breakpoints.down('md')]: {
+    gridColumn: '1 / -1',
+    order: 5,
     width: '100%',
     height: 160
   }
@@ -223,13 +244,12 @@ export const WeatherAside = styled('div')(({ theme }) => ({
   alignItems: 'flex-end',
   gap: '0.5rem',
   [theme.breakpoints.down('md')]: {
-    width: '100%',
-    alignSelf: 'stretch',
+    gridColumn: '2 / 3',
+    order: 6,
+    justifySelf: 'end',
+    alignSelf: 'center',
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-start',
-    paddingTop: '0.65rem',
-    borderTop: '1px solid var(--br-border, #e2e8f0)'
+    alignItems: 'center'
   }
 }))
 
