@@ -375,6 +375,7 @@ function UsersPage({ firebaseUser, allowDelete, allowRead, allowWrite }: Props) 
               selectableRows: allowDelete ? 'single' : 'none',
               print: false,
               rowsPerPage: 100,
+              rowsPerPageOptions: [50, 100, 250],
               tableBodyMaxHeight: `${height / 1.5}px`,
               onDownload: (buildHead, buildBody, cols, tableData) => {
                 const safeData = tableData.map((entry: any) => ({
