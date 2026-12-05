@@ -1,6 +1,5 @@
 import { auth } from '../../firebase'
 import React, { useState, useEffect } from 'react'
-import queryString from 'query-string'
 import {
   RECOVER_EMAIL,
   RESET_PASSWORD,
@@ -55,7 +54,7 @@ const Complete = () => {
   }
 
   useEffect(() => {
-    const query: { mode?: string, oobCode?: string } = queryString.parse(search) || {}
+    const query: { mode?: string, oobCode?: string } = Object.fromEntries(new URLSearchParams(search))
     const { mode, oobCode } = query
 
     ;(async function() {
