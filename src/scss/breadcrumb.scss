@@ -5,7 +5,8 @@
 .home_banner_area{
 	position: relative;
 	z-index: 1;
-	min-height: clamp(540px, 78vh, 760px);
+	min-height: 100vh;
+	min-height: 100svh;
 	display: flex;
 	background: url(../img/banner/welcome4.jpg) no-repeat scroll center center;
 	background-size: cover;
@@ -22,7 +23,7 @@
 		z-index: 1;
 		width: 100%;
 		display: flex;
-		padding: 120px 0 80px;
+		padding: 96px 0 80px;
 		.container{
 			vertical-align: middle;
 			align-self: center;
