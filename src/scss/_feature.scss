@@ -10,15 +10,62 @@
 		align-self: center;
 	}
 }
+.welcome_gallery_frame{
+	border-radius: 16px;
+	overflow: hidden;
+	box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.16);
+	border: 1px solid var(--br-border, #e2e8f0);
+	background: #f8fafc;
+}
 .welcome_text{
-	h3{
-		color: $dip;
-		font-size: 36px;
+	.welcome_eyebrow{
+		display: inline-block;
+		padding: 4px 12px;
+		margin-bottom: 12px;
+		border-radius: 9999px;
+		font-size: 0.78rem;
+		font-weight: 700;
+		letter-spacing: 0.05em;
 		text-transform: uppercase;
-		margin-bottom: 30px;
+		color: var(--br-primary, $baseColor);
+		background: var(--br-primary-soft, #eef2ff);
+	}
+	h3{
+		color: var(--br-heading, $dip);
+		font-size: clamp(1.65rem, 3vw, 2.15rem);
+		text-transform: none;
+		letter-spacing: -0.025em;
+		margin-bottom: 20px;
 	}
 	p{
-		margin-bottom: 25px;
+		margin-bottom: 18px;
+		line-height: 1.7;
+		a{
+			color: var(--br-primary, $baseColor);
+			font-weight: 600;
+			&:hover{
+				text-decoration: underline;
+			}
+		}
+	}
+	.welcome_cta_note{
+		font-weight: 600;
+		color: var(--br-heading, $dip);
+	}
+	.welcome_highlights{
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		margin-top: 22px;
+	}
+	.welcome_highlight_pill{
+		padding: 7px 14px;
+		border-radius: 9999px;
+		font-size: 0.84rem;
+		font-weight: 600;
+		color: var(--br-heading, $dip);
+		background: var(--br-surface-subtle, #f8fafc);
+		border: 1px solid var(--br-border, #e2e8f0);
 	}
 	.main_btn{
 		margin-top: 15px;
