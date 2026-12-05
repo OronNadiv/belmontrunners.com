@@ -2,11 +2,11 @@ import { auth } from '../../firebase'
 import React, { useEffect, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import {
+  Alert,
   Button,
   Dialog,
   DialogActions,
   DialogContent,
-  DialogContentText,
   DialogTitle
 } from '@mui/material'
 import { TextField } from '../../components/FinalFormMuiAdapters'
@@ -86,20 +86,20 @@ function ResetPasswordPage() {
             onClose={handleClose}
             aria-labelledby="form-dialog-title"
           >
-            <DialogTitle>Reset Password</DialogTitle>
+            <DialogTitle id="form-dialog-title" sx={{ pb: 1, fontWeight: 700 }}>
+              Reset Password
+            </DialogTitle>
 
             <DialogContent>
               {errorMessage && (
-                <DialogContentText>
-                  <div className="text-danger text-center">{errorMessage}</div>
-                </DialogContentText>
+                <Alert severity="error" sx={{ mb: 2, borderRadius: '10px' }}>
+                  {errorMessage}
+                </Alert>
               )}
               {isSuccess ? (
-                <DialogContentText>
-                  <div className="text-success text-center">
-                    {RESET_PASSWORD_SUCCESS}
-                  </div>
-                </DialogContentText>
+                <Alert severity="success" sx={{ mt: 1, borderRadius: '10px' }}>
+                  {RESET_PASSWORD_SUCCESS}
+                </Alert>
               ) : (
                 <Field
                   label="New password"
@@ -113,21 +113,30 @@ function ResetPasswordPage() {
               )}
             </DialogContent>
             {isSuccess ? (
-              <DialogActions>
-                <Button onClick={handleClose} color="primary">
+              <DialogActions sx={{ px: 3, pb: 2.5 }}>
+                <Button
+                  variant="contained"
+                  color="primary"
+                  onClick={handleClose}
+                  sx={{ borderRadius: '10px', px: 3 }}
+                >
                   Close
                 </Button>
               </DialogActions>
             ) : (
-              <DialogActions>
-                <Button onClick={handleClose}>Cancel</Button>
+              <DialogActions sx={{ px: 3, pb: 2.5, gap: 1 }}>
+                <Button color="inherit" onClick={handleClose} disabled={isSubmitting}>
+                  Cancel
+                </Button>
                 <Button
                   type="button"
+                  variant="contained"
                   color="primary"
                   onClick={() => form.submit()}
                   disabled={isSubmitting}
+                  sx={{ borderRadius: '10px', px: 3 }}
                 >
-                  Set new password
+                  {isSubmitting ? 'Saving...' : 'Set new password'}
                 </Button>
               </DialogActions>
             )}
