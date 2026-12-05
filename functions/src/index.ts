@@ -15,7 +15,6 @@ import { UserRecord } from 'firebase-functions/v1/auth'
 import { App, initializeApp } from 'firebase-admin/app'
 import { getAdminFirestore } from './adminHelpers'
 import { EMAIL } from './fields'
-import { props } from 'bluebird'
 import { Firestore } from 'firebase-admin/firestore'
 
 const admin: App = initializeApp()
@@ -161,18 +160,16 @@ export const deleteUser = functions
     }
     let targetEmail
     if (targetUID !== currentUID) {
-      const { docUsersDelete, docUser } = await props({
-        docUsersDelete: firestore.collection('permissions').doc('usersDelete').get(),
-        docUser: firestore.collection('users').doc(targetUID).get()
-      })
+      const docUsersDelete = await firestore.collection('permissions').doc('usersDelete').get()
       const usersDelete = docUsersDelete.data()
-      const allowDelete = usersDelete && usersDelete[currentUID]
+      const allowDelete = Boolean(usersDelete && usersDelete[currentUID] === true)
       if (!allowDelete) {
         throw new functions.https.HttpsError(
           'permission-denied',
           'permission-denied.'
         )
       }
+      const docUser = await firestore.collection('users').doc(targetUID).get()
       // @ts-ignore
       targetEmail = docUser.data() && docUser.data()[EMAIL]
       if (!targetEmail) {

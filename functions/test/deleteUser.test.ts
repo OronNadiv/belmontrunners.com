@@ -23,17 +23,25 @@ describe('DeleteUser', () => {
 
   const setup = (contactsDocData: any) => {
     const mockUserDelete = jest.fn().mockResolvedValue(undefined)
-    const mockContactsSet = jest.fn().mockResolvedValue(undefined)
+    const mockContactsUpdate = jest.fn().mockResolvedValue(undefined)
     const mockAuthDeleteUser = jest.fn().mockResolvedValue(undefined)
+    const contactsDocRef = { id: 'items' }
 
     const mockAdmin: any = {
       firestore: jest.fn(() => ({
         doc: jest.fn((path: string) => {
           expect(path).toBe('subscribers/items')
-          return {
-            get: jest.fn().mockResolvedValue({ data: () => contactsDocData }),
-            set: mockContactsSet
+          return contactsDocRef
+        }),
+        runTransaction: jest.fn(async (cb: (tx: any) => Promise<void>) => {
+          const tx = {
+            get: jest.fn(async (ref: any) => {
+              expect(ref).toBe(contactsDocRef)
+              return { data: () => contactsDocData }
+            }),
+            update: mockContactsUpdate
           }
+          await cb(tx)
         }),
         collection: jest.fn((name: string) => {
           expect(name).toBe('users')
@@ -52,14 +60,14 @@ describe('DeleteUser', () => {
     return {
       deleteUser: DeleteUser(mockAdmin, apiKey),
       mockUserDelete,
-      mockContactsSet,
+      mockContactsUpdate,
       mockAuthDeleteUser
     }
   }
 
   it('deletes user from users collection, subscribers/items, Firebase Auth, and MailChimp', async () => {
     mockGotDelete.mockResolvedValueOnce({})
-    const { deleteUser, mockUserDelete, mockContactsSet, mockAuthDeleteUser } = setup({
+    const { deleteUser, mockUserDelete, mockContactsUpdate, mockAuthDeleteUser } = setup({
       values: [
         { uid: 'target-uid', email: 'Target@Example.com' },
         { uid: 'keep-uid', email: 'keep@example.com' }
@@ -69,9 +77,10 @@ describe('DeleteUser', () => {
     await deleteUser({ uid: 'target-uid', email: 'Target@Example.com' })
 
     expect(mockUserDelete).toHaveBeenCalledWith('target-uid')
-    expect(mockContactsSet).toHaveBeenCalledWith({
-      values: [{ uid: 'keep-uid', email: 'keep@example.com' }]
-    })
+    expect(mockContactsUpdate).toHaveBeenCalledWith(
+      { id: 'items' },
+      { values: [{ uid: 'keep-uid', email: 'keep@example.com' }] }
+    )
     expect(mockAuthDeleteUser).toHaveBeenCalledWith('target-uid')
     expect(mockGotDelete).toHaveBeenCalledWith(
       `https://us3.api.mailchimp.com/3.0/lists/7cffd16da0/members/${md5('target@example.com')}`,
@@ -79,14 +88,14 @@ describe('DeleteUser', () => {
     )
   })
 
-  it('handles missing subscribers/items doc cleanly without calling set', async () => {
+  it('handles missing subscribers/items doc cleanly without calling update', async () => {
     mockGotDelete.mockResolvedValueOnce({})
-    const { deleteUser, mockContactsSet, mockUserDelete, mockAuthDeleteUser } = setup(undefined)
+    const { deleteUser, mockContactsUpdate, mockUserDelete, mockAuthDeleteUser } = setup(undefined)
 
     await deleteUser({ uid: 'target-uid', email: 'target@example.com' })
 
     expect(mockUserDelete).toHaveBeenCalledWith('target-uid')
-    expect(mockContactsSet).not.toHaveBeenCalled()
+    expect(mockContactsUpdate).not.toHaveBeenCalled()
     expect(mockAuthDeleteUser).toHaveBeenCalledWith('target-uid')
   })
 

@@ -243,11 +243,21 @@ describe('Cloud Functions entrypoints (index.ts)', () => {
 
     it('rejects non-admin attempting to delete another user', async () => {
       mockUsersDeleteDocGet.mockResolvedValueOnce({ data: () => ({ admin1: true }) })
-      mockTargetUserDocGet.mockResolvedValueOnce({ data: () => ({ email: 'other@example.com' }) })
 
       await expect(
         (deleteUser as any).run({ uid: 'other' }, { auth: { uid: 'regular', token: {} } })
       ).rejects.toMatchObject({ code: 'permission-denied' })
+      expect(mockTargetUserDocGet).not.toHaveBeenCalled()
+      expect(mockDeleteUserRun).not.toHaveBeenCalled()
+    })
+
+    it('rejects non-boolean truthy permission values for deleteUser', async () => {
+      mockUsersDeleteDocGet.mockResolvedValueOnce({ data: () => ({ admin1: 'false' }) })
+
+      await expect(
+        (deleteUser as any).run({ uid: 'other' }, { auth: { uid: 'admin1', token: {} } })
+      ).rejects.toMatchObject({ code: 'permission-denied' })
+      expect(mockTargetUserDocGet).not.toHaveBeenCalled()
       expect(mockDeleteUserRun).not.toHaveBeenCalled()
     })
 
