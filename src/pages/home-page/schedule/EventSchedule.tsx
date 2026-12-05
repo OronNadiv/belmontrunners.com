@@ -9,6 +9,16 @@ import DirectionsRunOutlinedIcon from '@mui/icons-material/DirectionsRunOutlined
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import StarOutlineIcon from '@mui/icons-material/StarOutline'
+import WbSunnyRoundedIcon from '@mui/icons-material/WbSunnyRounded'
+import DarkModeRoundedIcon from '@mui/icons-material/DarkModeRounded'
+import WbCloudyRoundedIcon from '@mui/icons-material/WbCloudyRounded'
+import NightsStayRoundedIcon from '@mui/icons-material/NightsStayRounded'
+import CloudRoundedIcon from '@mui/icons-material/CloudRounded'
+import CloudQueueRoundedIcon from '@mui/icons-material/CloudQueueRounded'
+import WaterDropRoundedIcon from '@mui/icons-material/WaterDropRounded'
+import ThunderstormRoundedIcon from '@mui/icons-material/ThunderstormRounded'
+import AcUnitRoundedIcon from '@mui/icons-material/AcUnitRounded'
+import DehazeRoundedIcon from '@mui/icons-material/DehazeRounded'
 import { Box, Button, Chip, Skeleton, Typography } from '@mui/material'
 
 import { firestore } from '../../../firebase'
@@ -39,11 +49,44 @@ import {
   ImageLightboxImg,
   WeatherAside,
   WeatherDescText,
-  WeatherIconImg,
   WeatherMeta,
   WeatherPill,
   WeatherTempText
 } from './styles'
+
+const renderWeatherIcon = (icon?: string) => {
+  switch (icon) {
+    case '01d':
+      return <WbSunnyRoundedIcon sx={{ fontSize: 24, color: '#f59e0b' }} aria-hidden="true" />
+    case '01n':
+      return <DarkModeRoundedIcon sx={{ fontSize: 22, color: '#6366f1' }} aria-hidden="true" />
+    case '02d':
+      return <WbCloudyRoundedIcon sx={{ fontSize: 24, color: '#64748b' }} aria-hidden="true" />
+    case '02n':
+      return <NightsStayRoundedIcon sx={{ fontSize: 22, color: '#6366f1' }} aria-hidden="true" />
+    case '03d':
+    case '03n':
+    case '04d':
+    case '04n':
+      return <CloudRoundedIcon sx={{ fontSize: 24, color: '#64748b' }} aria-hidden="true" />
+    case '09d':
+    case '09n':
+    case '10d':
+    case '10n':
+      return <WaterDropRoundedIcon sx={{ fontSize: 22, color: '#0ea5e9' }} aria-hidden="true" />
+    case '11d':
+    case '11n':
+      return <ThunderstormRoundedIcon sx={{ fontSize: 24, color: '#6366f1' }} aria-hidden="true" />
+    case '13d':
+    case '13n':
+      return <AcUnitRoundedIcon sx={{ fontSize: 22, color: '#38bdf8' }} aria-hidden="true" />
+    case '50d':
+    case '50n':
+      return <DehazeRoundedIcon sx={{ fontSize: 22, color: '#64748b' }} aria-hidden="true" />
+    default:
+      return <CloudQueueRoundedIcon sx={{ fontSize: 24, color: '#64748b' }} aria-hidden="true" />
+  }
+}
 
 function EventSchedule() {
   const [events, setEvents] = useState<CSVEvent[]>([])
@@ -294,10 +337,7 @@ function EventSchedule() {
                           href={`https://openweathermap.org/city/${CITY_ID}`}
                           aria-label={`Weather forecast: ${Math.round(filteredEvent.weather.temp)} degrees Fahrenheit, ${filteredEvent.weather.description}`}
                         >
-                          <WeatherIconImg
-                            alt={filteredEvent.weather.description || 'weather icon'}
-                            src={`https://openweathermap.org/img/wn/${filteredEvent.weather.icon}.png`}
-                          />
+                          {renderWeatherIcon(filteredEvent.weather.icon)}
                           <WeatherMeta>
                             <WeatherTempText>
                               {Math.round(filteredEvent.weather.temp)} °F
