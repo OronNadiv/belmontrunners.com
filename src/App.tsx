@@ -54,13 +54,18 @@ interface WrapperProps {
 function Wrapper(props: WrapperProps = {}) {
   return (
     <ErrorBoundary>
+      <a href="#main-content" className="skip-to-content">
+        Skip to main content
+      </a>
       <Header />
-      {props.inHomePage && <HomePage />}
-      {props.inHomePage && props.children}
+      <main id="main-content" tabIndex={-1}>
+        {props.inHomePage && <HomePage />}
+        {props.inHomePage && props.children}
 
-      {!props.inHomePage && (
-        <div className="mb-4 mx-1 mx-sm-2 mx-md-3"> {props.children} </div>
-      )}
+        {!props.inHomePage && (
+          <div className="mb-4 mx-1 mx-sm-2 mx-md-3"> {props.children} </div>
+        )}
+      </main>
       <Footer />
     </ErrorBoundary>
   )
