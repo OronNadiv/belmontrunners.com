@@ -5,7 +5,8 @@ module.exports = {
   testMatch: ['**/*.test.ts'],
   clearMocks: true,
   restoreMocks: true,
+  transformIgnorePatterns: ['/node_modules/(?!jose/)'],
   transform: {
-    '^.+\\.tsx?$': ['ts-jest', { tsconfig: 'tsconfig.test.json' }]
+    '^.+\\.[tj]sx?$': ['ts-jest', { tsconfig: 'tsconfig.test.json' }]
   }
 }

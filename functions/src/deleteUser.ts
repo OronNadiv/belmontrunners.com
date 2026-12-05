@@ -1,4 +1,5 @@
-import * as Admin from 'firebase-admin'
+import { App } from 'firebase-admin/app'
+import { getAdminFirestore, getAdminAuth } from './adminHelpers'
 import Contact from './Contact'
 import { ARRAY_KEY } from './fields'
 import got from 'got'
@@ -11,9 +12,9 @@ interface DeleteUserParam {
   email: string
 }
 
-const DeleteUser =(admin: Admin.app.App, apiKey: string) => {
-  const firestore = admin.firestore()
-  const auth = admin.auth()
+const DeleteUser =(admin: App, apiKey: string) => {
+  const firestore = getAdminFirestore(admin)
+  const auth = getAdminAuth(admin)
   const contactsDoc = firestore.doc('subscribers/items')
 
   return async ({ uid, email }: DeleteUserParam) => {

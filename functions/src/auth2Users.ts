@@ -1,4 +1,5 @@
-import * as Admin from 'firebase-admin'
+import { App } from 'firebase-admin/app'
+import { getAdminFirestore, getAdminAuth } from './adminHelpers'
 import { Firestore } from 'firebase-admin/firestore'
 import { Auth, UserRecord } from 'firebase-admin/auth'
 import { info, error } from "firebase-functions/logger"
@@ -19,9 +20,9 @@ export default class Auth2Users {
   private firestore: Firestore
   private auth: Auth
 
-  constructor(admin: Admin.app.App) {
-    this.firestore = admin.firestore()
-    this.auth = admin.auth()
+  constructor(admin: App) {
+    this.firestore = getAdminFirestore(admin)
+    this.auth = getAdminAuth(admin)
   }
 
   async Sync(userRecord: UserRecord, options: Auth2UsersOptions) {

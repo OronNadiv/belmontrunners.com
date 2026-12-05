@@ -1,13 +1,15 @@
-import * as Admin from 'firebase-admin'
+import { App } from 'firebase-admin/app'
+import { UserRecord } from 'firebase-admin/auth'
+import { getAdminAuth } from './adminHelpers'
 import { each } from 'bluebird'
 
-const GetPhotoUrl = (admin: Admin.app.App) => {
-  const auth = admin.auth()
+const GetPhotoUrl = (admin: App) => {
+  const auth = getAdminAuth(admin)
 
   const listAllUsers = async (nextPageToken?: string) => {
     // List batch of users, 1000 at a time.
     const listUsersResult = await auth.listUsers(1000, nextPageToken)
-    await each(listUsersResult.users, async (userRecord: Admin.auth.UserRecord) => {
+    await each(listUsersResult.users, async (userRecord: UserRecord) => {
       try {
         const foundProviderData = userRecord.providerData.find(({ photoURL }) => {
           return Boolean(photoURL)
