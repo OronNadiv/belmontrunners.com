@@ -7,11 +7,13 @@ import {
 } from 'firebase/auth'
 import React, { useState } from 'react'
 import {
+  Alert,
   Button,
   Dialog,
   DialogActions,
   DialogContent,
-  DialogTitle
+  DialogTitle,
+  Typography
 } from '@mui/material'
 import { TextField } from '../../components/FinalFormMuiAdapters'
 import {
@@ -131,20 +133,26 @@ function ChangeEmailDialog({ firebaseUser, sendEmailVerification, onClose }: Pro
             onClose={handleClose}
             aria-labelledby="form-dialog-title"
           >
-            <DialogTitle>Change Email</DialogTitle>
+            <DialogTitle id="form-dialog-title" sx={{ pb: 1, fontWeight: 700 }}>
+              Change Email
+            </DialogTitle>
 
             <DialogContent>
-              Current email address:{' '}
-              <span className="font-weight-bold">{firebaseUser.email}</span>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+                Current email address:{' '}
+                <strong style={{ color: 'var(--br-heading, #0f172a)' }}>
+                  {firebaseUser.email}
+                </strong>
+              </Typography>
               {errorMessage && (
-                <div className="mt-2 text-danger text-center">
+                <Alert severity="error" sx={{ mb: 2, borderRadius: '10px' }}>
                   {errorMessage}
-                </div>
+                </Alert>
               )}
               {isSuccess ? (
-                <div className="text-success text-center mt-4">
+                <Alert severity="success" sx={{ mt: 1, borderRadius: '10px' }}>
                   Email changed successfully.
-                </div>
+                </Alert>
               ) : (
                 <div>
                   <Field
@@ -179,15 +187,22 @@ function ChangeEmailDialog({ firebaseUser, sendEmailVerification, onClose }: Pro
               )}
             </DialogContent>
 
-            <DialogActions>
+            <DialogActions sx={{ px: 3, pb: 2.5, gap: 1 }}>
               {isSuccess ? (
-                <Button type="button" color="primary" onClick={handleClose}>
+                <Button
+                  type="button"
+                  variant="contained"
+                  color="primary"
+                  onClick={handleClose}
+                  sx={{ borderRadius: '10px', px: 3 }}
+                >
                   Close
                 </Button>
               ) : (
-                <div>
+                <>
                   <Button
                     type="button"
+                    color="inherit"
                     onClick={handleClose}
                     disabled={isSubmitting}
                   >
@@ -195,13 +210,15 @@ function ChangeEmailDialog({ firebaseUser, sendEmailVerification, onClose }: Pro
                   </Button>
                   <Button
                     type="button"
+                    variant="contained"
                     color="primary"
                     disabled={isSubmitting}
                     onClick={() => form.submit()}
+                    sx={{ borderRadius: '10px', px: 3 }}
                   >
-                    Submit
+                    {isSubmitting ? 'Saving...' : 'Submit'}
                   </Button>
-                </div>
+                </>
               )}
             </DialogActions>
           </Dialog>

@@ -2,11 +2,11 @@ import React, { useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { INVALID_EMAIL, USER_NOT_FOUND_EXPLICIT } from '../../messages'
 import {
+  Alert,
   Button,
   Dialog,
   DialogActions,
   DialogContent,
-  DialogContentText,
   DialogTitle
 } from '@mui/material'
 import { TextField } from '../../components/FinalFormMuiAdapters'
@@ -73,21 +73,21 @@ const ForgotPasswordPage = () => {
             onClose={() => setClose(true)}
             aria-labelledby="form-dialog-title"
           >
-            <DialogTitle>Forgot Password</DialogTitle>
+            <DialogTitle id="form-dialog-title" sx={{ pb: 1, fontWeight: 700 }}>
+              Forgot Password
+            </DialogTitle>
 
             <DialogContent>
               {errorMessage && (
-                <div className="mt-2 text-danger text-center">
+                <Alert severity="error" sx={{ mb: 2, borderRadius: '10px' }}>
                   {errorMessage}
-                </div>
+                </Alert>
               )}
               {isSuccess ? (
-                <DialogContentText>
-                  <div className="text-success text-center">
-                    We have sent you an e-mail. Please contact us if you do
-                    not receive it within a few minutes.
-                  </div>
-                </DialogContentText>
+                <Alert severity="success" sx={{ mt: 1, borderRadius: '10px' }}>
+                  We have sent you an e-mail. Please contact us if you do not
+                  receive it within a few minutes.
+                </Alert>
               ) : (
                 <Field
                   label="Your email"
@@ -101,17 +101,20 @@ const ForgotPasswordPage = () => {
               )}
             </DialogContent>
             {isSuccess ? (
-              <DialogActions>
+              <DialogActions sx={{ px: 3, pb: 2.5 }}>
                 <Button
-                  onClick={() => setClose(true)}
+                  variant="contained"
                   color="primary"
+                  onClick={() => setClose(true)}
+                  sx={{ borderRadius: '10px', px: 3 }}
                 >
                   Close
                 </Button>
               </DialogActions>
             ) : (
-              <DialogActions>
+              <DialogActions sx={{ px: 3, pb: 2.5, gap: 1 }}>
                 <Button
+                  color="inherit"
                   onClick={() => setClose(true)}
                   disabled={isSubmitting}
                 >
@@ -119,11 +122,13 @@ const ForgotPasswordPage = () => {
                 </Button>
                 <Button
                   type="button"
+                  variant="contained"
                   color="primary"
                   onClick={() => form.submit()}
                   disabled={isSubmitting}
+                  sx={{ borderRadius: '10px', px: 3 }}
                 >
-                  Send password reset email
+                  {isSubmitting ? 'Sending...' : 'Send password reset email'}
                 </Button>
               </DialogActions>
             )}
