@@ -85,27 +85,25 @@ export const updateEventsCronJob = functions
   })
 
 export const waiver = functions
+  .runWith({ maxInstances: 5 })
   .https
   .onRequest(async (req: functions.https.Request, res: functions.Response) => {
     res.redirect('https://docs.google.com/forms/d/e/1FAIpQLSfYxlbWAzK1jAcdE_5-ijxORNVz2YU4BdSVt2Dk-DByncIEkw/viewform')
   })
 
 export const ical = functions
-  .runWith({ memory: '512MB' })
+  .runWith({ memory: '512MB', maxInstances: 5 })
   .https
   .onRequest(async (req: functions.https.Request, res: functions.Response) => {
     try {
       const body = await generateICal()
       res.set({
-        'cache-control': 'no-cache, no-store, max-age=0, must-revalidate',
+        'cache-control': 'public, max-age=300, s-maxage=900',
         'content-type': 'text/calendar; charset=UTF-8',
-        expires: 'Mon, 01 Jan 1990 00:00:00 GMT',
-        pragma: 'no-cache',
         'strict-transport-security':
           'max-age=31536000; includeSubDomains; preload',
         'x-content-type-options': 'nosniff',
-        'x-frame-options': 'SAMEORIGIN',
-        'x-xss-protection': '1; mode=block'
+        'x-frame-options': 'SAMEORIGIN'
       })
       res.send(Buffer.from(body))
     } catch (err) {
