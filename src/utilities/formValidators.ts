@@ -2,6 +2,8 @@ import { INVALID_EMAIL, INVALID_PASSWORD_LENGTH } from '../messages'
 import * as EmailValidator from 'email-validator'
 
 export const required = (value: string) => (value ? undefined : 'Required')
+export const requiredTrimmed = (value: string) =>
+  typeof value === 'string' && value.trim().length > 0 ? undefined : 'Required'
 export const mustBeNumber = (value: any) => (isNaN(value) ? 'Must be a number' : undefined)
 export const isEmail = (value:string) => !value || !EmailValidator.validate(value) ? INVALID_EMAIL : undefined
 

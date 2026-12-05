@@ -40,6 +40,11 @@ service cloud.firestore {
       ];
     }
 
+    function hasValidDisplayName(data) {
+      return !('displayName' in data) ||
+        (data.displayName is string && data.displayName.trim().size() > 0);
+    }
+
     // Public club run schedule populated by updateEventsCronJob
     match /events/items {
       allow get: if true;
@@ -66,12 +71,15 @@ service cloud.firestore {
 
       // Self-registration cannot set privileged fields such as membershipExpiresAt
       allow create: if isSelf(userId) &&
-        request.resource.data.keys().hasOnly(allowedSelfUserFields());
+        request.resource.data.keys().hasOnly(allowedSelfUserFields()) &&
+        request.resource.data.displayName is string &&
+        request.resource.data.displayName.trim().size() > 0;
 
       // Self-updates are restricted to profile fields; usersWrite admins may update notInterestedInBecomingAMember
       allow update: if (
           isSelf(userId) &&
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly(allowedSelfUserFields())
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(allowedSelfUserFields()) &&
+          hasValidDisplayName(request.resource.data)
         ) || (
           hasPermission('usersWrite') &&
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['notInterestedInBecomingAMember'])
