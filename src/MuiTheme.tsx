@@ -99,6 +99,19 @@ export default createTheme({
           borderRadius: 10
         }
       }
+    },
+    MuiTablePagination: {
+      styleOverrides: {
+        toolbar: {
+          alignItems: 'center'
+        },
+        selectLabel: {
+          margin: 0
+        },
+        displayedRows: {
+          margin: 0
+        }
+      }
     }
   }
 })
