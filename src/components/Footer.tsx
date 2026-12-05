@@ -17,7 +17,7 @@ function Footer() {
           </div>
 
           <nav className="footer-links" aria-label="Footer navigation">
-            <a href={SCHEDULE}>Schedule</a>
+            <Link to={SCHEDULE}>Schedule</Link>
             <Link to={ABOUT_US}>About Us</Link>
             <Link to={FAQ}>FAQ</Link>
             <Link to={JOIN}>Join Us</Link>

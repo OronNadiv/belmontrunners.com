@@ -309,14 +309,14 @@ function Header({
                 </ListItem>
               </Link>
 
-              <a href={SCHEDULE} onClick={() => handleDrawerClose()}>
+              <Link to={SCHEDULE} onClick={() => handleDrawerClose()}>
                 <ListItem disablePadding>
                   <ListItemButton sx={{ borderRadius: '10px' }}>
                     <ListItemIcon sx={{ minWidth: 38 }}><ScheduleIcon color="primary" /></ListItemIcon>
                     <ListItemText primary="Schedule" sx={{ color: 'var(--br-heading, #0f172a)' }} />
                   </ListItemButton>
                 </ListItem>
-              </a>
+              </Link>
 
               <Link to={FAQ} onClick={() => handleDrawerClose()}>
                 <ListItem disablePadding>
@@ -410,7 +410,7 @@ function Header({
                 gap: 1
               }}
             >
-              <Box component="a" href={SCHEDULE} sx={getNavLinkSx(false)}>
+              <Box component={Link} to={SCHEDULE} sx={getNavLinkSx(false)}>
                 Schedule
               </Box>
               <Box component={Link} to={ABOUT_US} sx={getNavLinkSx(pathname === ABOUT_US)}>
