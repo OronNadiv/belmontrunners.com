@@ -1,5 +1,5 @@
 import React from 'react'
-import { APIProvider, Map as GoogleMap, Marker } from '@vis.gl/react-google-maps'
+import { APIProvider, Map as GoogleMap } from '@vis.gl/react-google-maps'
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 
@@ -25,9 +25,7 @@ function MapComponent() {
             zoomControl={false}
             fullscreenControl={false}
             style={{ width: '100%', height: '400px' }}
-          >
-            <Marker position={MAP_CENTER} title="Belmont Runners" />
-          </GoogleMap>
+          />
         </APIProvider>
       </div>
 
