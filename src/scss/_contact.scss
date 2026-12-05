@@ -5,7 +5,7 @@
 .home_map_area{
 	position: relative;
 	.mapBox2{
-		min-height: 600px;
+		min-height: 400px;
 	}
 	.home_details{
 		position: absolute;
@@ -16,37 +16,110 @@
 		transform: translateY(-50%);
 		.box_home_details{
 			background: #fff;
-			max-width: 457px;
+			max-width: 390px;
 			float: right;
 			width: 100%;
-			padding: 80px 92px;
-			border-radius: 10px;
-			.media{
-				margin-bottom: 26px;
+			padding: 32px;
+			border-radius: 16px;
+			border: 1px solid rgba(15, 23, 42, 0.08);
+			box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.18);
+			.contact_card_title{
+				font-size: 1.25rem;
+				font-weight: 700;
+				color: var(--br-heading, $dip);
+				margin-bottom: 20px;
+			}
+			.contact_card_row{
+				display: flex;
+				align-items: flex-start;
+				gap: 14px;
+				margin-bottom: 18px;
 				&:last-child{
 					margin-bottom: 0px;
 				}
-				.d-flex{
-					padding-right: 20px;
-					i{
-						font-size: 20px;
-						background: linear-gradient(to right, #2c28b1 0%, #9b5cf6 70%);
-						-webkit-background-clip: text;
-						-webkit-text-fill-color: transparent;
-					}
-				}
-				.media-body{
-					h4{
-						font-size: 14px;
-						color: $dip;
-						text-transform: uppercase;
-					}
-					p{
-						margin-bottom: 0px;
+			}
+			.contact_card_icon{
+				width: 40px;
+				height: 40px;
+				border-radius: 10px;
+				flex-shrink: 0;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				background: var(--br-primary-soft, #eef2ff);
+				color: var(--br-primary, $baseColor);
+			}
+			h4{
+				font-size: 0.95rem;
+				font-weight: 600;
+				color: var(--br-heading, $dip);
+				margin: 0 0 4px;
+				text-transform: none;
+				a{
+					color: var(--br-primary, $baseColor);
+					text-decoration: none;
+					&:hover{
+						text-decoration: underline;
 					}
 				}
 			}
+			p{
+				margin-bottom: 0px;
+				font-size: 0.88rem;
+				color: var(--br-muted, #64748b);
+			}
 		}
+	}
+}
+
+.subscribe_modern_input{
+	flex: 1 1 220px;
+	max-width: 320px;
+	height: 44px;
+	border: 1px solid #cbd5e1;
+	border-radius: 9999px;
+	padding: 0 20px;
+	font-size: 0.95rem;
+	color: var(--br-heading, #0f172a);
+	background: #ffffff;
+	transition: border-color 180ms ease, box-shadow 180ms ease;
+	&::placeholder{
+		color: #94a3b8;
+	}
+	&:focus{
+		outline: none;
+		border-color: var(--br-primary, #4f46e5);
+		box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16);
+	}
+}
+
+.subscribe_modern_btn{
+	height: 44px;
+	padding: 0 28px;
+	border-radius: 9999px;
+	border: none;
+	background: var(--br-primary, #4f46e5);
+	color: #ffffff;
+	font-weight: 600;
+	font-size: 0.92rem;
+	cursor: pointer;
+	transition: background-color 180ms ease, transform 180ms ease;
+	&:hover:not(:disabled){
+		background: var(--br-primary-dark, #3730a3);
+		transform: translateY(-1px);
+	}
+	&:disabled{
+		opacity: 0.65;
+		cursor: not-allowed;
+	}
+}
+
+@media (max-width: 767px) {
+	.home_map_area .home_details .box_home_details {
+		float: none;
+		margin: 0 auto;
+		max-width: 100%;
+		padding: 24px;
 	}
 }
 /* End Home Map Form Area css
