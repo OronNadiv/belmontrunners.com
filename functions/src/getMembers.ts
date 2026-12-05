@@ -1,12 +1,12 @@
 import { https } from 'firebase-functions/v1'
-import * as Admin from 'firebase-admin'
+import { App } from 'firebase-admin/app'
+import { getAdminFirestore } from './adminHelpers'
 import { User, Visibility, VisibilityEnum } from './User'
 import calc from './membershipUtils'
 import {
   ADDRESS1,
   ADDRESS2,
   CITY,
-  DATE_OF_BIRTH,
   DISPLAY_NAME,
   EMAIL,
   GENDER,
@@ -32,13 +32,12 @@ const defaultVisibility: Visibility = {
   [STATE]: VisibilityEnum.ONLY_ME,
   [ZIP]: VisibilityEnum.ONLY_ME,
   [GENDER]: VisibilityEnum.ONLY_ME,
-  [DATE_OF_BIRTH]: VisibilityEnum.ONLY_ME,
   [GRAVATAR_URL]: VisibilityEnum.MEMBERS
 }
 
-const GetMembers = (admin: Admin.app.App) => {
+const GetMembers = (admin: App) => {
 
-  const firestore = admin.firestore()
+  const firestore = getAdminFirestore(admin)
 
   return async (data: any, context?: https.CallableContext) => {
     let foundCurrentUser = false

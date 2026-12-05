@@ -16,6 +16,7 @@
     "shell": "npm run build && firebase functions:shell",
     "sendMembershipRemindersCMD": "npm run build && node lib/sendMembershipRemindersCMD.js",
     "start": "npm run shell",
+    "test": "jest",
     "users2ContactsCMD": "npm run build && node lib/users2ContactsCMD.js",
     "updateEventsCMD": "npm run build && node lib/updateEventsCMD.js"
   },
@@ -27,21 +28,20 @@
     "bluebird": "^3.7.2",
     "csvtojson": "^2.0.13",
     "dayjs": "^1.11.19",
-    "exif-parser": "^0.1.12",
-    "firebase-admin": "^13.7.0",
-    "firebase-functions": "^7.0.6",
-    "got": "^11.8.3",
+    "firebase-admin": "^14.5.1",
+    "firebase-functions": "^7.4.0",
+    "got": "^11.8.6",
     "gravatar": "^1.8.2",
     "ical-generator": "^3.2.1",
     "md5": "^2.3.0",
     "normalize-email": "^1.1.1",
     "parse-full-name": "^1.2.6",
-    "request": "^2.88.2",
     "stripe": "^8.210.0",
     "underscore": "^1.13.8"
   },
   "devDependencies": {
     "@types/bluebird": "^3.5.42",
+    "@types/jest": "^30.0.0",
     "@types/luxon": "^2.3.1",
     "@types/md5": "^2.3.6",
     "@types/node": "^22.0.0",
@@ -50,9 +50,15 @@
     "@typescript-eslint/parser": "^8.56.1",
     "eslint": "^10.0.2",
     "firebase-functions-test": "^0.3.3",
+    "jest": "^30.5.2",
     "json-to-ts": "^1.7.0",
     "rrule": "^2.6.9",
+    "ts-jest": "^29.4.15",
     "typescript": "^5.9.3"
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "glob": "^15.0.0",
+    "minimatch": "^11.0.10"
+  }
 }

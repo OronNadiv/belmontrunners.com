@@ -6,8 +6,6 @@ import Subscribe from './Subscribe'
 import Map from './Map'
 import Notifications from './Notifications'
 import { Element, scroller, animateScroll } from 'react-scroll'
-import Promotion from './Promotion'
-import dayjs from 'dayjs'
 import { useLocation } from 'react-router-dom'
 import { IRedisState } from '../../entities/User'
 import { connect } from 'react-redux'
@@ -41,14 +39,12 @@ function Home({ isCurrentUserLoaded }: Props) {
 
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isCurrentUserLoaded, hash])
 
   return (
     <div>
       <HomeBanner />
       <Welcome />
-      {dayjs().isBefore('2019-12-24') && <Promotion />}
       <Element name="events">
         <div>
           <EventSchedule />

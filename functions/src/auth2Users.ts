@@ -1,4 +1,5 @@
-import * as Admin from 'firebase-admin'
+import { App } from 'firebase-admin/app'
+import { getAdminFirestore, getAdminAuth } from './adminHelpers'
 import { Firestore } from 'firebase-admin/firestore'
 import { Auth, UserRecord } from 'firebase-admin/auth'
 import { info, error } from "firebase-functions/logger"
@@ -19,9 +20,9 @@ export default class Auth2Users {
   private firestore: Firestore
   private auth: Auth
 
-  constructor(admin: Admin.app.App) {
-    this.firestore = admin.firestore()
-    this.auth = admin.auth()
+  constructor(admin: App) {
+    this.firestore = getAdminFirestore(admin)
+    this.auth = getAdminAuth(admin)
   }
 
   async Sync(userRecord: UserRecord, options: Auth2UsersOptions) {
@@ -51,24 +52,25 @@ export default class Auth2Users {
         lastSignedInAt
       }
 
-      if (options.syncGravatar) {
-        let hasGravatar = false
-        const hash = md5(email!.trim().toLowerCase())
+      if (options.syncGravatar && email) {
+        const hash = md5(email.trim().toLowerCase())
         const gravatarUrl = `https://www.gravatar.com/avatar/${hash}?default=404`
         try {
           await got.get(gravatarUrl)
           info('found gravatar.', { gravatarUrl })
-          hasGravatar = true
+          data.gravatarUrl = gravatarUrl
         } catch (err) {
-          info('Error while fetching gravatar.', { gravatarUrl, error: err })
+          info('Error while fetching gravatar.', { gravatarUrl, error: err instanceof Error ? err.message : err })
         }
-        data.gravatarUrl = hasGravatar ? gravatarUrl : undefined
       }
 
       await userRef.set(data, { merge: true })
       info(`Updated ${uid} ${createdAt} ${lastSignedInAt}`)
     } catch (err) {
-      error('Error while syncing auth2user.', { 'uid': userRecord.uid, 'error': err });
+      error('Error while syncing auth2user.', {
+        uid: userRecord.uid,
+        error: err instanceof Error ? { message: err.message, stack: err.stack } : err
+      })
     }
   }
 

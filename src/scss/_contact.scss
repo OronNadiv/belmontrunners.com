@@ -5,7 +5,7 @@
 .home_map_area{
 	position: relative;
 	.mapBox2{
-		min-height: 600px;
+		min-height: 400px;
 	}
 	.home_details{
 		position: absolute;
@@ -14,39 +14,122 @@
 		z-index: 10;
 		top: 50%;
 		transform: translateY(-50%);
+		pointer-events: none;
+		.container{
+			display: flex;
+			justify-content: flex-end;
+		}
 		.box_home_details{
-			background: #fff;
-			max-width: 457px;
-			float: right;
+			pointer-events: auto;
+			background: rgba(255, 255, 255, 0.92);
+			backdrop-filter: blur(12px);
+			-webkit-backdrop-filter: blur(12px);
+			max-width: 380px;
 			width: 100%;
-			padding: 80px 92px;
-			border-radius: 10px;
-			.media{
-				margin-bottom: 26px;
-				&:last-child{
-					margin-bottom: 0px;
-				}
-				.d-flex{
-					padding-right: 20px;
-					i{
-						font-size: 20px;
-						background: linear-gradient(to right, #2c28b1 0%, #9b5cf6 70%);
-						-webkit-background-clip: text;
-						-webkit-text-fill-color: transparent;
-					}
-				}
-				.media-body{
-					h4{
-						font-size: 14px;
-						color: $dip;
-						text-transform: uppercase;
-					}
-					p{
-						margin-bottom: 0px;
-					}
+			padding: 28px;
+			border-radius: 18px;
+			border: 1px solid rgba(255, 255, 255, 0.75);
+			box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.22);
+			.contact_card_eyebrow{
+				display: inline-block;
+				padding: 4px 12px;
+				margin-bottom: 12px;
+				border-radius: 9999px;
+				font-size: 0.75rem;
+				font-weight: 700;
+				letter-spacing: 0.05em;
+				text-transform: uppercase;
+				color: var(--br-primary, $baseColor);
+				background: var(--br-primary-soft, #eef2ff);
+			}
+			.contact_card_title{
+				font-size: 1.35rem;
+				font-weight: 700;
+				color: var(--br-heading, $dip);
+				margin: 0 0 8px;
+			}
+			.contact_card_desc{
+				margin: 0 0 20px;
+				font-size: 0.92rem;
+				line-height: 1.55;
+				color: var(--br-muted, #64748b);
+			}
+			.contact_email_btn{
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				gap: 10px;
+				width: 100%;
+				padding: 11px 18px;
+				border-radius: 12px;
+				background: var(--br-primary, $baseColor);
+				color: #ffffff;
+				font-weight: 600;
+				font-size: 0.92rem;
+				text-decoration: none;
+				box-shadow: 0 8px 20px -6px rgba(79, 70, 229, 0.45);
+				transition: background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+				&:hover{
+					background: var(--br-primary-dark, #3730a3);
+					color: #ffffff;
+					transform: translateY(-1px);
+					box-shadow: 0 12px 24px -8px rgba(79, 70, 229, 0.55);
 				}
 			}
 		}
+	}
+}
+
+.subscribe_modern_input{
+	flex: 1 1 220px;
+	max-width: 320px;
+	height: 44px;
+	border: 1px solid #cbd5e1;
+	border-radius: 9999px;
+	padding: 0 20px;
+	font-size: 0.95rem;
+	color: var(--br-heading, #0f172a);
+	background: #ffffff;
+	transition: border-color 180ms ease, box-shadow 180ms ease;
+	&::placeholder{
+		color: #94a3b8;
+	}
+	&:focus{
+		outline: none;
+		border-color: var(--br-primary, #4f46e5);
+		box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16);
+	}
+}
+
+.subscribe_modern_btn{
+	height: 44px;
+	padding: 0 28px;
+	border-radius: 9999px;
+	border: none;
+	background: var(--br-primary, #4f46e5);
+	color: #ffffff;
+	font-weight: 600;
+	font-size: 0.92rem;
+	cursor: pointer;
+	transition: background-color 180ms ease, transform 180ms ease;
+	&:hover:not(:disabled){
+		background: var(--br-primary-dark, #3730a3);
+		transform: translateY(-1px);
+	}
+	&:disabled{
+		opacity: 0.65;
+		cursor: not-allowed;
+	}
+}
+
+@media (max-width: 767px) {
+	section.home_map_area .home_details .container {
+		justify-content: center;
+	}
+	section.home_map_area .home_details .box_home_details {
+		margin: 0 auto;
+		max-width: 100%;
+		padding: 22px;
 	}
 }
 /* End Home Map Form Area css

@@ -10,7 +10,6 @@ import {
   ADDRESS2,
   CITY,
   CREATED_AT,
-  DATE_OF_BIRTH,
   DISPLAY_NAME,
   EMAIL,
   EMAIL_VERIFIED,
@@ -29,19 +28,19 @@ import { animateScroll } from 'react-scroll'
 import googleLibPhoneNumber from 'google-libphonenumber'
 import _, { compose } from 'underscore'
 import { connect } from 'react-redux'
-import { Avatar, Checkbox, IconButton } from '@mui/material'
+import { Avatar, Box, Checkbox, CircularProgress, IconButton, Paper, Typography } from '@mui/material'
 import { getAvatar, IRedisState, IUser } from '../../entities/User'
 import { ROOT } from '../../urls'
 import { Navigate } from 'react-router-dom'
 import ConfirmDeletion from './ConfirmDeletion'
 import calc from '../../utilities/membershipUtils'
+import { sanitizeCsvValue } from '../../utilities/csvSanitizer'
 import { firestore, functions } from '../../firebase'
 import { useWindowDimensions } from '../../utilities/getWindowDimentions';
 
 const PNF = googleLibPhoneNumber.PhoneNumberFormat
 const phoneUtil = googleLibPhoneNumber.PhoneNumberUtil.getInstance()
 
-const DATE_OF_BIRTH_FORMAT = 'MM/DD'
 const MEMBERSHIP_EXPIRES_AT_FORMAT = 'YYYY-MM-DD HH:mm'
 const MEMBERSHIP_STATUS = 'MEMBERSHIP_STATUS'
 
@@ -92,7 +91,6 @@ function UsersPage({ firebaseUser, allowDelete, allowRead, allowWrite }: Props) 
           [STATE]: data.state || '',
           [ZIP]: data.zip || '',
           [GENDER]: data.gender || '',
-          [DATE_OF_BIRTH]: data.dateOfBirth ? dayjs(data.dateOfBirth).format(DATE_OF_BIRTH_FORMAT) : '',
           [CREATED_AT]: data.createdAt ? dayjs(data.createdAt).format(MEMBERSHIP_EXPIRES_AT_FORMAT) : '',
           [MEMBERSHIP_EXPIRES_AT]: data.membershipExpiresAt ? dayjs(data.membershipExpiresAt).format(MEMBERSHIP_EXPIRES_AT_FORMAT) : '',
           [MEMBERSHIP_STATUS]: '',
@@ -208,13 +206,6 @@ function UsersPage({ firebaseUser, allowDelete, allowRead, allowWrite }: Props) 
       label: 'Zip'
     },
     {
-      name: DATE_OF_BIRTH,
-      label: 'Birthday',
-      options: {
-        filter: false
-      }
-    },
-    {
       name: GENDER,
       label: 'Gender',
       options: {
@@ -317,9 +308,26 @@ function UsersPage({ firebaseUser, allowDelete, allowRead, allowWrite }: Props) 
   }
 
   return (
-    <>
-      {
-        rowToDelete &&
+    <Box sx={{ maxWidth: 1280, mx: 'auto', px: { xs: 2, sm: 3 }, py: { xs: 4, sm: 5 } }}>
+      <Box sx={{ mb: 3 }}>
+        <Typography
+          component="h1"
+          variant="h4"
+          sx={{
+            fontFamily: "var(--br-font-display, 'Plus Jakarta Sans', 'Inter', sans-serif)",
+            fontWeight: 700,
+            color: 'var(--br-heading, #0f172a)',
+            letterSpacing: '-0.02em'
+          }}
+        >
+          Users Management
+        </Typography>
+        <Typography variant="body2" sx={{ color: 'var(--br-muted, #64748b)', mt: 0.5 }}>
+          View, edit, export, or remove registered club accounts
+        </Typography>
+      </Box>
+
+      {rowToDelete && (
         <ConfirmDeletion
           row={rowToDelete}
           onClose={async (shouldDelete: boolean) => {
@@ -329,7 +337,6 @@ function UsersPage({ firebaseUser, allowDelete, allowRead, allowWrite }: Props) 
                 setRowToDelete(undefined)
                 return
               }
-              console.log(`Deleting: ${JSON.stringify(row)}`)
               setIsSubmitting(true)
               await httpsCallable(functions, 'deleteUser')({ [UID]: row[UID] })
               console.log('Deleted successfully')
@@ -344,35 +351,60 @@ function UsersPage({ firebaseUser, allowDelete, allowRead, allowWrite }: Props) 
             }
           }}
         />
-      }
+      )}
 
-      {
-        !rows.length ? '' :
+      {!rows.length ? (
+        <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
+          <CircularProgress />
+        </Box>
+      ) : (
+        <Paper
+          elevation={0}
+          sx={{
+            borderRadius: '16px',
+            border: '1px solid var(--br-border, #e2e8f0)',
+            overflow: 'hidden'
+          }}
+        >
           <MUIDataTable
             title={'Users List'}
             data={rows}
             columns={columns}
             options={{
+              elevation: 0,
               selectableRows: allowDelete ? 'single' : 'none',
               print: false,
               rowsPerPage: 100,
-              tableBodyMaxHeight: `${height/1.5}px`,
-              // eslint-disable-next-line react/display-name
+              tableBodyMaxHeight: `${height / 1.5}px`,
+              onDownload: (buildHead, buildBody, cols, tableData) => {
+                const safeData = tableData.map((entry: any) => ({
+                  ...entry,
+                  data: Array.isArray(entry.data)
+                    ? entry.data.map((cell: any) => sanitizeCsvValue(cell))
+                    : entry.data
+                }))
+                return `\uFEFF${buildHead(cols)}${buildBody(safeData)}`
+              },
               customToolbarSelect: (selectedRows) => {
                 const { dataIndex } = selectedRows.data[0]
                 const row = rows[dataIndex]
-                console.log("uid:", row[UID], "displayName:", row[DISPLAY_NAME])
-                return allowDelete &&
-                  <IconButton aria-label="Delete" disabled={isSubmitting} onClick={() => {
-                    row && setRowToDelete(row)
-                  }}>
+                return allowDelete && (
+                  <IconButton
+                    aria-label="Delete"
+                    disabled={isSubmitting}
+                    onClick={() => {
+                      row && setRowToDelete(row)
+                    }}
+                  >
                     <DeleteIcon />
                   </IconButton>
+                )
               }
             }}
           />
-      }
-    </>
+        </Paper>
+      )}
+    </Box>
   )
 }
 

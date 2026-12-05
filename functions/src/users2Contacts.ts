@@ -1,5 +1,6 @@
 import Contact from './Contact'
-import * as Admin from 'firebase-admin'
+import { App } from 'firebase-admin/app'
+import { getAdminFirestore } from './adminHelpers'
 import { User } from './User'
 import calc from './membershipUtils'
 import { ARRAY_KEY, UID } from './fields'
@@ -7,8 +8,8 @@ import { props } from 'bluebird'
 
 const _ = require('underscore')
 
-const Users2Contacts = (admin: Admin.app.App) => {
-  const firestore: FirebaseFirestore.Firestore = admin.firestore()
+const Users2Contacts = (admin: App) => {
+  const firestore: FirebaseFirestore.Firestore = getAdminFirestore(admin)
   return async () => {
     const docRef = firestore.doc('subscribers/items')
 
@@ -53,7 +54,13 @@ const Users2Contacts = (admin: Admin.app.App) => {
     Now we "promote" this subscriber to be a user.
      */
     contacts.forEach((contact: Contact) => {
+      if (!contact || typeof contact.email !== 'string') {
+        return
+      }
       const foundUser: User | undefined = users.find(user => {
+        if (typeof user.email !== 'string') {
+          return false
+        }
         // Do not "normalize" the email addresses since some users may have
         // created multiple different accounts with the same normalized email. 
         return contact.email.trim().toLowerCase() === user.email.trim().toLowerCase()

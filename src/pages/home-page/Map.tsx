@@ -1,5 +1,6 @@
 import React from 'react'
 import { APIProvider, Map as GoogleMap } from '@vis.gl/react-google-maps'
+import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined'
 
 const MAP_CENTER = { lat: 37.5214784, lng: -122.26 }
 
@@ -22,7 +23,7 @@ function MapComponent() {
             streetViewControl={false}
             zoomControl={false}
             fullscreenControl={false}
-            style={{ width: '100%', height: '600px' }}
+            style={{ width: '100%', height: '400px' }}
           />
         </APIProvider>
       </div>
@@ -30,20 +31,20 @@ function MapComponent() {
       <div className="home_details">
         <div className="container">
           <div className="box_home_details">
-            <div className="media">
-              <div className="d-flex">
-                <i className="lnr lnr-envelope" />
-              </div>
-              <div className="media-body">
-                <h4>
-                  <a
-                      href='mailto:info@belmontrunners.com'
-                      target='_blank'
-                      rel='noreferrer noopener'>info@belmontrunners.com</a>
-                </h4>
-                <p>Send us your query anytime!</p>
-              </div>
-            </div>
+            <span className="contact_card_eyebrow">Contact Us</span>
+            <h3 className="contact_card_title">Get in Touch</h3>
+            <p className="contact_card_desc">
+              Questions about runs, routes, or membership? Reach out anytime.
+            </p>
+            <a
+              className="contact_email_btn"
+              href="mailto:info@belmontrunners.com"
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              <EmailOutlinedIcon fontSize="small" />
+              <span>info@belmontrunners.com</span>
+            </a>
           </div>
         </div>
       </div>

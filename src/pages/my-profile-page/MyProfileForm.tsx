@@ -7,7 +7,6 @@ import {
   ADDRESS1,
   ADDRESS2,
   CITY,
-  DATE_OF_BIRTH,
   DISPLAY_NAME,
   GENDER,
   PHONE,
@@ -18,7 +17,7 @@ import { sendEmailVerification as sendEmailVerificationAction } from '../../redu
 import { compose, pick } from 'underscore'
 import UserDetails from '../../components/UserDetails'
 import { ROOT } from '../../urls'
-import { Button } from '@mui/material'
+import { Box, Button } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
 import UpdateUserData from '../../components/HOC/UpdateUserData'
 import { IRedisState, IUserOptionalProps, IUser } from '../../entities/User'
@@ -43,7 +42,6 @@ function MyProfileForm({
   const userDataJS: IUser = userData.toJS()
 
   const handleSubmitFunc = async (values: IUserOptionalProps) => {
-    console.log('submitting values:', JSON.stringify(values, null, 2))
     try {
       onSubmitting(true)
       await Promise.all([
@@ -70,7 +68,6 @@ function MyProfileForm({
     ADDRESS1,
     ADDRESS2,
     CITY,
-    DATE_OF_BIRTH,
     DISPLAY_NAME,
     GENDER,
     PHONE,
@@ -92,15 +89,15 @@ function MyProfileForm({
                 {/*
   // @ts-ignore */}
                 <UserDetails values={values} showDisplayName />
-                <div className="d-flex justify-content-between my-5">
+                <Box sx={{ display: 'flex', gap: 1.5, mt: 4, mb: 1 }}>
                   <Button
-                    className="mr-4"
-                    variant="contained"
+                    variant="outlined"
                     color="inherit"
                     fullWidth
                     type="button"
                     onClick={() => handleClose()}
                     disabled={isSubmitting}
+                    sx={{ borderRadius: '10px', py: 1.1, textTransform: 'none', fontWeight: 600 }}
                   >
                     Cancel
                   </Button>
@@ -111,10 +108,11 @@ function MyProfileForm({
                     type="button"
                     onClick={() => form.submit()}
                     disabled={isSubmitting}
+                    sx={{ borderRadius: '10px', py: 1.1, textTransform: 'none', fontWeight: 600 }}
                   >
-                    Save
+                    {isSubmitting ? 'Saving...' : 'Save'}
                   </Button>
-                </div>
+                </Box>
               </form>
             )}
         />

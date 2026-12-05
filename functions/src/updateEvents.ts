@@ -1,4 +1,5 @@
-import * as Admin from 'firebase-admin'
+import { App } from 'firebase-admin/app'
+import { getAdminFirestore } from './adminHelpers'
 import dayjs, { Dayjs } from 'dayjs'
 import isBetween from 'dayjs/plugin/isBetween'
 import objectSupport from 'dayjs/plugin/objectSupport'
@@ -8,7 +9,6 @@ dayjs.extend(isBetween)
 dayjs.extend(objectSupport)
 
 const csv = require('csvtojson')
-const request = require('request')
 
 const SPREADSHEET_URL =
   'https://docs.google.com/spreadsheets/d/1FZOB291KWLoutpr0s6VeK5EtvuiQ8uhe497nOmWoqPA/export?format=csv&usp=sharing'
@@ -58,7 +58,12 @@ interface RawWeather {
 }
 
 const getEvents = async (): Promise<CSVEvent[]> => {
-  const rawEvents = await csv().fromStream(request.get(SPREADSHEET_URL))
+  const response = await fetch(SPREADSHEET_URL)
+  if (!response.ok) {
+    throw new Error(`Failed to fetch events spreadsheet: HTTP ${response.status}`)
+  }
+  const csvText = await response.text()
+  const rawEvents = await csv().fromString(csvText)
 
   return rawEvents
     .map((event: CSVEvent) => {
@@ -81,21 +86,32 @@ const getEvents = async (): Promise<CSVEvent[]> => {
 
 const getRawWeather = async (appId: string, cityId: string): Promise<RawWeather[]> => {
   type OpenWeatherMapResponse = { list: RawWeather[] };
-  const res = await got.get(`https://api.openweathermap.org/data/2.5/forecast?id=${cityId}&appid=${appId}&units=imperial`).json()
+  const res = await got
+    .get('https://api.openweathermap.org/data/2.5/forecast', {
+      searchParams: {
+        id: cityId,
+        appid: appId,
+        units: 'imperial'
+      }
+    })
+    .json()
   const data = res as OpenWeatherMapResponse
   return data.list
 }
 
-const UpdateEvents = (admin: Admin.app.App, appId: string, cityId: string) => {
-  const firestore = admin.firestore()
+const UpdateEvents = (admin: App, appId: string, cityId: string) => {
+  const firestore = getAdminFirestore(admin)
 
   return async () => {
     const events = await getEvents()
     let rawWeather: RawWeather[] = []
     try {
       rawWeather = await getRawWeather(appId, cityId)
-    } catch (err) {
-      console.error('while fetching weather.  err:', err)
+    } catch (err: any) {
+      console.error('while fetching weather.', {
+        statusCode: err && err.response ? err.response.statusCode : undefined,
+        code: err ? err.code : undefined
+      })
     }
 
     events.forEach((event: CSVEvent) => {

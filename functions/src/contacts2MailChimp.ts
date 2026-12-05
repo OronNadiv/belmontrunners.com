@@ -1,5 +1,6 @@
 import Contact from './Contact'
-import * as Admin from 'firebase-admin'
+import { App } from 'firebase-admin/app'
+import { getAdminFirestore } from './adminHelpers'
 import { each } from 'bluebird'
 import got from 'got'
 
@@ -13,25 +14,29 @@ interface MailChimpContactMergeFields {
 
 interface MailChimpContact {
   email_address: string
+  status_if_new: 'subscribed' | 'pending'
   merge_fields?: MailChimpContactMergeFields
 
 }
 
-const Contacts2MailChimp = (admin: Admin.app.App, apiKey: string) => {
+const Contacts2MailChimp = (admin: App, apiKey: string) => {
   return async () => {
-    const firestore = admin.firestore()
+    const firestore = getAdminFirestore(admin)
     const docRef: FirebaseFirestore.DocumentReference = firestore.doc('subscribers/items')
     const docData: FirebaseFirestore.DocumentSnapshot = await docRef.get()
     const data: FirebaseFirestore.DocumentData | undefined = docData.data()
-    if (data === undefined) {
+    if (data === undefined || !Array.isArray(data.values)) {
       return
     }
 
-    const contacts: Contact[] = data.values
+    const contacts: Contact[] = data.values.filter(
+      (c: Contact) => c && typeof c.email === 'string' && c.email.trim().length > 0
+    )
 
     const body = contacts.map((contact: Contact) => {
       const mailChimpContact: MailChimpContact = {
-        email_address: contact.email,
+        email_address: contact.email.trim(),
+        status_if_new: contact.uid ? 'subscribed' : 'pending',
         merge_fields: undefined
       }
       const displayName = contact.displayName
@@ -45,20 +50,24 @@ const Contacts2MailChimp = (admin: Admin.app.App, apiKey: string) => {
       }
       return mailChimpContact
     })
+    const basicAuth = Buffer.from(`username:${apiKey}`).toString('base64')
     await each(body, async (mailChimpContact: MailChimpContact) => {
       try {
-        const url = `https://username:${apiKey}@us3.api.mailchimp.com/3.0/lists/7cffd16da0/members/${md5(
-            mailChimpContact.email_address.toLowerCase()
-        )}`;
+        const url = `https://us3.api.mailchimp.com/3.0/lists/7cffd16da0/members/${md5(
+          mailChimpContact.email_address.toLowerCase()
+        )}`
         await got.put(url, {
-          json: { ...mailChimpContact, status_if_new: 'subscribed' }
+          headers: {
+            Authorization: `Basic ${basicAuth}`
+          },
+          json: mailChimpContact
         })
-        console.info('done PUT:', mailChimpContact.email_address)
+        console.info('done PUT.')
       } catch (err: any) {
-        console.error(
-          'error PUT:',
-          err && err.error ? err.error : err
-        )
+        console.error('error PUT:', {
+          statusCode: err && err.response ? err.response.statusCode : undefined,
+          code: err ? err.code : undefined
+        })
       }
     })
   }

@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { firestore } from '../../firebase'
 import {
+  Box,
   Checkbox,
   Chip,
   IconButton,
   Paper,
   Snackbar,
+  Tooltip,
   Typography
 } from '@mui/material'
 import FuzzySearch from 'fuzzy-search'
@@ -29,6 +31,7 @@ import dayjs from 'dayjs'
 import { ROOT } from '../../urls'
 import { Navigate } from 'react-router-dom'
 import { ExportToCsv } from 'export-to-csv'
+import { sanitizeCsvValue } from '../../utilities/csvSanitizer'
 // @ts-ignore
 import { parseFullName } from 'parse-full-name'
 import SearchBox from '../../components/SearchBox'
@@ -74,9 +77,9 @@ function ContactsPage({ firebaseUser, allowRead }: Props) {
       const email = itemJS.email
       const name = parseFullName(displayName)
       return {
-        'Email Address': email,
-        'First Name': name.first || '',
-        'Last Name': name.last || ''
+        'Email Address': sanitizeCsvValue(email || ''),
+        'First Name': sanitizeCsvValue(name.first || ''),
+        'Last Name': sanitizeCsvValue(name.last || '')
       }
     })
     csvExporter.generateCsv(items.toJS())
@@ -181,7 +184,7 @@ function ContactsPage({ firebaseUser, allowRead }: Props) {
   }
 
   return (
-    <>
+    <Box sx={{ maxWidth: 1120, mx: 'auto', px: { xs: 2, sm: 3 }, py: { xs: 4, sm: 5 } }}>
       <Snackbar
         anchorOrigin={{
           vertical: 'bottom',
@@ -203,53 +206,113 @@ function ContactsPage({ firebaseUser, allowRead }: Props) {
         ]}
       />
 
-      <SearchBox placeholder="Fuzzy Search" onChange={setSearch} />
+      <Box sx={{ mb: 2 }}>
+        <Typography
+          component="h1"
+          variant="h4"
+          sx={{
+            fontFamily: "var(--br-font-display, 'Plus Jakarta Sans', 'Inter', sans-serif)",
+            fontWeight: 700,
+            color: 'var(--br-heading, #0f172a)',
+            letterSpacing: '-0.02em'
+          }}
+        >
+          Contacts Directory
+        </Typography>
+        <Typography variant="body2" sx={{ color: 'var(--br-muted, #64748b)', mt: 0.5 }}>
+          Filter, copy, or export club members, users, and email subscribers
+        </Typography>
+      </Box>
 
-      <div className="d-flex flex-row flex-wrap justify-content-center mb-4">
-        <div className="d-flex flex-row align-items-center">
-          <span onClick={() => setShowMembers(!showMembers)}>
+      <SearchBox placeholder="Search by name or email..." onChange={setSearch} />
+
+      <Box
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'center',
+          gap: 3,
+          mb: 3
+        }}
+      >
+        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+          <span onClick={() => setShowMembers(!showMembers)} style={{ cursor: 'pointer' }}>
             <Checkbox checked={showMembers} />
             <Chip label="Members" color="primary" />
           </span>
           <Help />
-        </div>
-        <div className="d-flex flex-row align-items-center mx-4">
-          <span onClick={() => setShowUsers(!showUsers)}>
+        </Box>
+        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+          <span onClick={() => setShowUsers(!showUsers)} style={{ cursor: 'pointer' }}>
             <Checkbox checked={showUsers} />
             <Chip label="Users" color="secondary" />
           </span>
           <Help />
-        </div>
-        <div className="d-flex flex-row align-items-center">
-          <span onClick={() => setShowSubscribers(!showSubscribers)}>
+        </Box>
+        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+          <span onClick={() => setShowSubscribers(!showSubscribers)} style={{ cursor: 'pointer' }}>
             <Checkbox checked={showSubscribers} />
             <Chip label="Subscribers" />
           </span>
           <Help />
-        </div>
-      </div>
-      <Paper className="px-2 py-3">
-        <Typography variant="h5" component="h3" className="ml-3">
-          Contacts ({filteredContacts.size})
-          <CopyToClipboard
-            text={clipboard}
-            onCopy={() => {
-              setCopied(true)
-            }}
-          >
-            <IconButton disabled={!filteredContacts.size}>
-              <CopyIcon />
-            </IconButton>
-          </CopyToClipboard>
-          <IconButton onClick={exportToCSV} disabled={!filteredContacts.size}>
-            <SaveIcon />
-          </IconButton>
-        </Typography>
-        <div className="d-flex justify-content-between flex-wrap">
+        </Box>
+      </Box>
+
+      <Paper
+        elevation={0}
+        sx={{
+          p: { xs: 2, sm: 3 },
+          borderRadius: '16px',
+          border: '1px solid var(--br-border, #e2e8f0)',
+          backgroundColor: 'var(--br-surface-subtle, #f8fafc)'
+        }}
+      >
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 1.5,
+            mb: 2
+          }}
+        >
+          <Typography variant="h6" component="h2" sx={{ fontWeight: 700 }}>
+            Contacts ({filteredContacts.size})
+          </Typography>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+            <Tooltip title="Copy filtered emails">
+              <span>
+                <CopyToClipboard
+                  text={clipboard}
+                  onCopy={() => {
+                    setCopied(true)
+                  }}
+                >
+                  <IconButton aria-label="Copy emails" disabled={!filteredContacts.size}>
+                    <CopyIcon />
+                  </IconButton>
+                </CopyToClipboard>
+              </span>
+            </Tooltip>
+            <Tooltip title="Export to CSV">
+              <span>
+                <IconButton
+                  aria-label="Export to CSV"
+                  onClick={exportToCSV}
+                  disabled={!filteredContacts.size}
+                >
+                  <SaveIcon />
+                </IconButton>
+              </span>
+            </Tooltip>
+          </Box>
+        </Box>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
           {getChips()}
-        </div>
+        </Box>
       </Paper>
-    </>
+    </Box>
   )
 }
 

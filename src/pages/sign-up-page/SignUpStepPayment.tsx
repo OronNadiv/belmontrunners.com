@@ -16,11 +16,12 @@ import { compose } from 'underscore'
 import calc from '../../utilities/membershipUtils'
 import { IRedisState, IUser } from '../../entities/User'
 import { IUpdateUserData } from '../../reducers/currentUser'
-import { User } from '../../../functions/src/User';
+import { User } from '../../../functions/src/User'
 import { FunctionsError, httpsCallable } from 'firebase/functions'
+import { Alert, Box, Typography } from '@mui/material'
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
 
-const MEMBERSHIP_FEE_ADULT = 20
-const MEMBERSHIP_FEE_KID = 10
+const MEMBERSHIP_FEE = 20
 
 interface Props {
   firebaseUser: User
@@ -28,7 +29,6 @@ interface Props {
   totalAmount: number
   isLast: boolean
   onNextClicked: () => void
-  youngerThan13: boolean
   membershipExpiresAt?: string
   updateUserData: IUpdateUserData
 }
@@ -40,7 +40,6 @@ function SignUpStepPayment({
                              totalAmount,
                              membershipExpiresAt,
                              onNextClicked,
-                             youngerThan13,
                              updateUserData
                            }: Props) {
   const navigate = useNavigate()
@@ -78,8 +77,7 @@ function SignUpStepPayment({
       try {
         const confirmFn = httpsCallable(functions, 'confirmCheckoutSession')
         const response = await confirmFn({
-          sessionId,
-          origin: window.origin
+          sessionId
         })
         const data = response.data as { confirmationNumber: string }
         setConfirmationNumber(data.confirmationNumber)
@@ -117,9 +115,7 @@ function SignUpStepPayment({
     try {
       const createSessionFn = httpsCallable(functions, 'createCheckoutSession')
       const response = await createSessionFn({
-        amountInCents: totalAmount * 100,
         description: `Annual membership for Belmont Runners. name: ${displayName} email: ${email} uid: ${uid}`,
-        origin: window.origin,
         returnUrl: `${window.origin}/join?session_id={CHECKOUT_SESSION_ID}`,
         customerEmail: email
       })
@@ -158,64 +154,33 @@ function SignUpStepPayment({
         setIsSubmitting(false)
       }
     }
-  }, [checkoutMounted, totalAmount, displayName, email, uid])
+  }, [checkoutMounted, displayName, email, uid])
 
   const getBody = () => {
     if (confirmationNumber) {
       return (
-        <div className="text-success text-center mt-4">
-          <div>
-            <div>Complete successfully</div>
-            <div>Confirmation: {confirmationNumber.substring(3)}</div>
-          </div>
-        </div>
+        <Alert severity="success" sx={{ mt: 3, borderRadius: '12px' }}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+            Membership confirmed!
+          </Typography>
+          <Typography variant="body2">
+            Confirmation: {confirmationNumber.substring(3)}
+          </Typography>
+        </Alert>
       )
     }
 
     if (!needToPay) {
-      if (youngerThan13) {
-        return (
-            <>
-              <div className="text-justify mt-4">
-                <p className="text-danger">
-                  Kids 12 and under are welcome to join the club, as long as
-                  they are accompanied by an Adult or Legal Guardian. However,
-                  due to the California CCPA and COPPA, the club cannot allow
-                  minors under 13 to register with our website.
-                </p>
-                <p>
-                  If you and your child would like to join us on a run, please
-                  talk to one of the Board Members or Run Leaders at a group run
-                  in order to sign the liability waiver in person.
-                </p>
-                <p>
-                  In order to keep your child&apos;s information safe, this account
-                  will be automatically disabled within 24 hours.
-                </p>
-                <p>
-                  Any questions, don&apos;t hesitate to contact us at <a
-                    href='mailto://info@belmontrunners.com'
-                    target='_blank'
-                    rel='noreferrer noopener'>info@belmontrunners.com</a>.
-                </p>
-              </div>
-            </>
-        )
-      }
-
       return (
-        <>
-          <div className="text-success text-center mt-4">
-            Your membership expires on{' '}
-            {dayjs(membershipExpiresAt).format('MMMM Do YYYY')}
-          </div>
-          <div className="text-success text-center">
-            You can renew it after{' '}
-            {dayjs(membershipExpiresAt)
-              .subtract(1, 'month')
-              .format('MMMM Do YYYY')}
-          </div>
-        </>
+        <Alert severity="success" sx={{ mt: 3, borderRadius: '12px' }}>
+          Your membership expires on{' '}
+          {dayjs(membershipExpiresAt).format('MMMM Do YYYY')}. You can renew it
+          after{' '}
+          {dayjs(membershipExpiresAt)
+            .subtract(1, 'month')
+            .format('MMMM Do YYYY')}
+          .
+        </Alert>
       )
     }
 
@@ -223,37 +188,51 @@ function SignUpStepPayment({
     return (
       <>
         {!checkoutMounted && (
-          <>
-            <h6 className="mt-3">Membership fees</h6>
-            &bull; Adult (18 and over): $20
-            <br />
-            &bull; Kids: $10.
-            <br />
-            <h4 className="my-4">
-              Total amount: ${totalAmount > 0 ? totalAmount : ''}
-            </h4>
+          <Box
+            sx={{
+              mt: 3,
+              p: 2.5,
+              borderRadius: '12px',
+              backgroundColor: 'var(--br-primary-soft, #eef2ff)',
+              border: '1px solid #e0e7ff',
+              textAlign: 'center'
+            }}
+          >
+            <Typography variant="body2" sx={{ color: 'var(--br-muted, #64748b)', fontWeight: 500 }}>
+              Annual Membership Fee: ${MEMBERSHIP_FEE}
+            </Typography>
+            <Typography
+              variant="h5"
+              sx={{
+                mt: 0.5,
+                fontWeight: 700,
+                color: 'var(--br-heading, #0f172a)'
+              }}
+            >
+              Total: ${totalAmount > 0 ? totalAmount : ''}
+            </Typography>
             {membershipExpiresAt && (
-              <div className="text-success mb-3 text-center">
+              <Typography variant="body2" sx={{ mt: 1, color: '#15803d', fontWeight: 500 }}>
                 {dayjs(membershipExpiresAt).isAfter(dayjs())
                   ? `Your current membership expires on ${dayjs(membershipExpiresAt).format(
-                    'MMMM Do YYYY'
-                  )}`
+                      'MMMM Do YYYY'
+                    )}`
                   : `Your membership expired on ${dayjs(membershipExpiresAt).format(
-                    'MMMM Do YYYY'
-                  )}`}
-              </div>
+                      'MMMM Do YYYY'
+                    )}`}
+              </Typography>
             )}
-          </>
+          </Box>
         )}
         <div ref={checkoutContainerRef} className="mt-3" />
         {errorMessage && (
-          <div className="text-danger text-center mt-2">{errorMessage}</div>
+          <Alert severity="error" sx={{ mt: 2, borderRadius: '10px' }}>
+            {errorMessage}
+          </Alert>
         )}
       </>
     )
   }
-
-  console.log('SignUpStepPayment.render() called.')
 
   const handleClose = () => {
     navigate(ROOT)
@@ -267,30 +246,59 @@ function SignUpStepPayment({
     }
   }
 
-  return (
-    <div className="justify-content-center">
-      <h5 className="mt-5">Benefits to being part of Belmont Runners</h5>
-      &bull; Training at group runs and walks
-      <br />
-      &bull; Free or discounted workshops, clinics, and classes
-      <br />
-      &bull; Discounted entry to other local races
-      <br />
-      &bull; Membership with the Road Runners Club of America
-      <br />
-      &bull; Liability insurance coverage
-      <br />
-      &bull; Social events with fun, active local runners and walkers
-      <br />
-      &bull; 10% discount at{' '}
-      <a
-        target="_blank"
-        rel="noopener noreferrer"
-        href="https://arunnersmind.com"
-      >
-        A Runner's Mind
+  const benefits: React.ReactNode[] = [
+    'Training at group runs and walks',
+    'Free or discounted workshops, clinics, and classes',
+    'Discounted entry to other local races',
+    'Membership with the Road Runners Club of America',
+    'Liability insurance coverage',
+    'Social events with fun, active local runners and walkers',
+    <>
+      10% discount at{' '}
+      <a target="_blank" rel="noopener noreferrer" href="https://arunnersmind.com">
+        A Runner&apos;s Mind
       </a>
-      <br />
+    </>
+  ]
+
+  return (
+    <Box sx={{ mt: 3 }}>
+      <Typography
+        variant="subtitle1"
+        sx={{ fontWeight: 700, color: 'var(--br-heading, #0f172a)', mb: 1.5 }}
+      >
+        Benefits of being part of Belmont Runners
+      </Typography>
+      <Box
+        component="ul"
+        sx={{
+          listStyle: 'none',
+          p: 0,
+          m: 0,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 1
+        }}
+      >
+        {benefits.map((benefit, idx) => (
+          <Box
+            component="li"
+            key={idx}
+            sx={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: 1,
+              fontSize: '0.92rem',
+              color: 'var(--br-text, #334155)'
+            }}
+          >
+            <CheckCircleOutlineIcon
+              sx={{ fontSize: 18, color: 'var(--br-primary, #4f46e5)', mt: '2px', flexShrink: 0 }}
+            />
+            <span>{benefit}</span>
+          </Box>
+        ))}
+      </Box>
       {getBody()}
       {!checkoutMounted && (
         <SignUpStepperButton
@@ -298,9 +306,11 @@ function SignUpStepPayment({
           primaryText={
             confirmationNumber || !needToPay
               ? isLast
-              ? 'Finish'
-              : 'Next'
-              : isSubmitting ? 'Loading checkout...' : 'Pay Now'
+                ? 'Finish'
+                : 'Next'
+              : isSubmitting
+                ? 'Loading checkout...'
+                : 'Pay Now'
           }
           primaryDisabled={isSubmitting}
           showPrimary
@@ -310,12 +320,12 @@ function SignUpStepPayment({
           showSecondary={needToPay && !confirmationNumber}
         />
       )}
-      {
-        isSubmitting && !checkoutMounted && (<div className='text-center text-danger'>
-          <div>Please wait...</div>
-        </div>)
-      }
-    </div>
+      {isSubmitting && !checkoutMounted && (
+        <Typography variant="body2" sx={{ textAlign: 'center', color: 'var(--br-muted, #64748b)' }}>
+          Please wait...
+        </Typography>
+      )}
+    </Box>
   )
 }
 
@@ -326,7 +336,6 @@ SignUpStepPayment.propTypes = {
   needToPay: PropTypes.bool,
   membershipExpiresAt: PropTypes.string,
   totalAmount: PropTypes.number.isRequired,
-  youngerThan13: PropTypes.bool.isRequired,
 
   // from parent
   isLast: PropTypes.bool,
@@ -339,21 +348,9 @@ const mapStateToProps = ({ currentUser: { firebaseUser, userData } }: IRedisStat
   let membershipExpiresAt = null
   let needToPay = false
   let totalAmount = -1
-  let youngerThan13 = false
 
   if (firebaseUser) {
-    if (!userDataJS.dateOfBirth) {
-      console.error('missing userDataJS.dateOfBirth')
-      totalAmount = MEMBERSHIP_FEE_ADULT
-    } else {
-      const dateOfBirth = dayjs(userDataJS.dateOfBirth)
-      const isAdult = dayjs().diff(dateOfBirth, 'years') >= 18
-      if (isAdult) {
-        totalAmount = MEMBERSHIP_FEE_ADULT
-      } else {
-        totalAmount = MEMBERSHIP_FEE_KID
-      }
-    }
+    totalAmount = MEMBERSHIP_FEE
     const membershipData = calc(userDataJS)
     membershipExpiresAt = userDataJS.membershipExpiresAt
     if (
@@ -362,13 +359,6 @@ const mapStateToProps = ({ currentUser: { firebaseUser, userData } }: IRedisStat
     ) {
       needToPay = true
     }
-    youngerThan13 =
-      (userDataJS.dateOfBirth &&
-        dayjs().diff(dayjs(userDataJS.dateOfBirth), 'years') < 13) ||
-      false
-    if (youngerThan13) {
-      needToPay = false
-    }
   }
 
   return {
@@ -376,9 +366,7 @@ const mapStateToProps = ({ currentUser: { firebaseUser, userData } }: IRedisStat
 
     needToPay,
     membershipExpiresAt,
-    totalAmount,
-
-    youngerThan13
+    totalAmount
   }
 }
 

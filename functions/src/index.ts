@@ -4,7 +4,6 @@ import Contacts2MailChimp from './contacts2MailChimp'
 import DeleteUser from './deleteUser'
 import GenerateICal from './generateICal'
 import GetMembers from './getMembers'
-import PurgeUsersUnder13 from './purgeUsersUnder13'
 import SendMembershipReminders from './sendMembershipReminders'
 import Stripe from './stripe'
 import UpdateEvents from './updateEvents'
@@ -13,13 +12,14 @@ import * as functions from 'firebase-functions/v1'
 import { info, error } from "firebase-functions/logger"
 import { defineString, defineSecret } from 'firebase-functions/params'
 import { UserRecord } from 'firebase-functions/v1/auth'
-import * as Admin from 'firebase-admin'
+import { App, initializeApp } from 'firebase-admin/app'
+import { getAdminFirestore } from './adminHelpers'
 import { EMAIL } from './fields'
 import { props } from 'bluebird'
 import { Firestore } from 'firebase-admin/firestore'
 
-const admin: Admin.app.App = Admin.initializeApp()
-const firestore: Firestore = admin.firestore()
+const admin: App = initializeApp()
+const firestore: Firestore = getAdminFirestore(admin)
 
 // Environment parameters (replaces functions.config())
 const mailchimpApiKey = defineSecret('MAILCHIMP_APIKEY')
@@ -33,15 +33,6 @@ const auth2Users = new Auth2Users(admin)
 const generateICal = GenerateICal()
 
 const ITERATION_ON_ACCOUNTS_TIMEOUT_IN_SECONDS = 180
-
-export const purgeUsersUnder13CronJob = functions
-  .runWith({ timeoutSeconds: ITERATION_ON_ACCOUNTS_TIMEOUT_IN_SECONDS, secrets: [mailchimpApiKey] })
-  .pubsub
-  .schedule('10 */6 * * *')
-  .onRun(async () => {
-    const purgeUsersUnder13 = PurgeUsersUnder13(admin, mailchimpApiKey.value(), false)
-    await purgeUsersUnder13()
-  })
 
 export const auth2UsersCronJob = functions
   .runWith({ timeoutSeconds: ITERATION_ON_ACCOUNTS_TIMEOUT_IN_SECONDS })
@@ -77,16 +68,10 @@ export const contacts2MailChimpCronJob = functions
     try {
       const contacts2MailChimp = Contacts2MailChimp(admin, mailchimpApiKey.value())
       await contacts2MailChimp()
-      info('Calling process.exit(0)')
-      setTimeout(function () {
-        process.exit(0)
-      }, 5000)
+      info('contacts2MailChimpCronJob: done')
     } catch (err) {
       error('While calling contacts2MailChimpCronJob', { err })
-      info('Calling process.exit(1)')
-      setTimeout(function () {
-        process.exit(1)
-      }, 5000)
+      throw err
     }
   })
 
@@ -169,12 +154,18 @@ export const deleteUser = functions
       )
     }
     const currentUID = context.auth.uid
-    const targetUID = data.uid
+    const targetUID = data && typeof data.uid === 'string' ? data.uid.trim() : ''
+    if (!targetUID || targetUID.length > 128 || targetUID.includes('/')) {
+      throw new functions.https.HttpsError(
+        'invalid-argument',
+        'A valid uid is required.'
+      )
+    }
     let targetEmail
     if (targetUID !== currentUID) {
       const { docUsersDelete, docUser } = await props({
-        docUsersDelete: firestore.doc('permissions/usersDelete').get(),
-        docUser: firestore.doc(`users/${targetUID}`).get()
+        docUsersDelete: firestore.collection('permissions').doc('usersDelete').get(),
+        docUser: firestore.collection('users').doc(targetUID).get()
       })
       const usersDelete = docUsersDelete.data()
       const allowDelete = usersDelete && usersDelete[currentUID]

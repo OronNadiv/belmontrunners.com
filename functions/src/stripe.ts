@@ -1,5 +1,6 @@
 import { https } from 'firebase-functions/v1'
-import * as Admin from 'firebase-admin'
+import { App } from 'firebase-admin/app'
+import { getAdminFirestore } from './adminHelpers'
 import { User } from './User'
 import StripeAPI from 'stripe'
 import calc from './membershipUtils'
@@ -11,19 +12,14 @@ const {
 import dayjs from 'dayjs'
 import utc from 'dayjs/plugin/utc'
 dayjs.extend(utc)
-const _ = require('underscore')
-
 interface CreateCheckoutSessionParams {
-  amountInCents: number
   description: string
-  origin: string
   returnUrl: string
   customerEmail: string
 }
 
 interface ConfirmCheckoutSessionParams {
   sessionId: string
-  origin: string
 }
 
 interface StripeConfig {
@@ -34,7 +30,32 @@ interface StripeConfig {
   }
 }
 
-const Stripe = (admin: Admin.app.App, config: StripeConfig) => {
+const ALLOWED_RETURN_ORIGINS = new Set([
+  'https://www.belmontrunners.com',
+  'https://belmontrunners.com',
+  'https://belmont-runners-1548537264040.web.app',
+  'https://belmont-runners-1548537264040.firebaseapp.com',
+  'http://localhost:3000',
+  'http://127.0.0.1:3000'
+])
+
+const validateReturnUrl = (rawUrl: unknown): string => {
+  if (typeof rawUrl !== 'string') {
+    throw new https.HttpsError('invalid-argument', 'Invalid return URL.')
+  }
+  let parsed: URL
+  try {
+    parsed = new URL(rawUrl)
+  } catch {
+    throw new https.HttpsError('invalid-argument', 'Invalid return URL.')
+  }
+  if (!ALLOWED_RETURN_ORIGINS.has(parsed.origin)) {
+    throw new https.HttpsError('invalid-argument', 'Disallowed return URL origin.')
+  }
+  return rawUrl
+}
+
+const Stripe = (admin: App, config: StripeConfig) => {
   const stripeLive = new StripeAPI(config.secretKeys.live, {
     apiVersion: '2020-08-27'
   })
@@ -42,14 +63,12 @@ const Stripe = (admin: Admin.app.App, config: StripeConfig) => {
     apiVersion: '2020-08-27'
   })
 
-  const firestore = admin.firestore()
+  const firestore = getAdminFirestore(admin)
 
-  const getStripeInstance = (origin: string) => {
-    const isLocal =
-      _.isString(origin) &&
-      (origin.indexOf('localhost') > -1 || origin.indexOf('127.0.0.1') > -1)
-    const isProduction = !isLocal
-    info({ isProduction, origin })
+  const getStripeInstance = () => {
+    const isEmulator = process.env.FUNCTIONS_EMULATOR === 'true'
+    const isProduction = !isEmulator
+    info({ isProduction, isEmulator })
     return isProduction ? stripeLive : stripeTest
   }
 
@@ -64,7 +83,7 @@ const Stripe = (admin: Admin.app.App, config: StripeConfig) => {
     info('createCheckoutSession() called.', 'data:', data)
 
     const uid = assertAuth(context)
-    const { amountInCents, description, origin, returnUrl, customerEmail } = data
+    const { description, returnUrl, customerEmail } = data
 
     const userDataRef = firestore.doc(`users/${uid}`)
     const userDoc = await userDataRef.get()
@@ -83,8 +102,12 @@ const Stripe = (admin: Admin.app.App, config: StripeConfig) => {
       throw new https.HttpsError('internal', 'Already a member.')
     }
 
-    const amount: number = amountInCents || parseInt(config.membershipFeeInCents)
-    const stripe = getStripeInstance(origin)
+    const amount: number = parseInt(config.membershipFeeInCents, 10)
+    if (!Number.isInteger(amount) || amount <= 0) {
+      throw new https.HttpsError('internal', 'Invalid membership fee configuration.')
+    }
+    const validatedReturnUrl = validateReturnUrl(returnUrl)
+    const stripe = getStripeInstance()
 
     try {
       // Using 'as any' because stripe SDK v8 types don't include embedded checkout fields,
@@ -105,13 +128,13 @@ const Stripe = (admin: Admin.app.App, config: StripeConfig) => {
         }],
         customer_email: customerEmail,
         metadata: { uid },
-        return_url: returnUrl,
+        return_url: validatedReturnUrl,
       } as any)
       info('checkout session created.', { id: session.id })
       return { clientSecret: (session as any).client_secret }
     } catch (err) {
       warn('checkout session create error.', { err })
-      throw new https.HttpsError('invalid-argument', JSON.stringify(err))
+      throw new https.HttpsError('invalid-argument', 'Unable to create checkout session.')
     }
   }
 
@@ -119,8 +142,8 @@ const Stripe = (admin: Admin.app.App, config: StripeConfig) => {
     info('confirmCheckoutSession() called.', 'data:', data)
 
     const uid = assertAuth(context)
-    const { sessionId, origin } = data
-    const stripe = getStripeInstance(origin)
+    const { sessionId } = data
+    const stripe = getStripeInstance()
 
     let session
     try {
@@ -139,64 +162,95 @@ const Stripe = (admin: Admin.app.App, config: StripeConfig) => {
         `Payment has not succeeded. Status: ${session.payment_status}`)
     }
 
+    const expectedAmount: number = parseInt(config.membershipFeeInCents, 10)
+    if (!Number.isInteger(expectedAmount) || expectedAmount <= 0) {
+      throw new https.HttpsError('internal', 'Invalid membership fee configuration.')
+    }
+    if (session.amount_total !== expectedAmount || session.currency !== 'usd') {
+      throw new https.HttpsError(
+        'failed-precondition',
+        'Payment amount or currency does not match membership fee.'
+      )
+    }
+
     const confirmationNumber = session.payment_intent as string
+    if (!confirmationNumber || typeof confirmationNumber !== 'string') {
+      throw new https.HttpsError('failed-precondition', 'Missing payment intent identifier.')
+    }
 
-    // Idempotency: check if this payment was already confirmed
-    const userDataRef = firestore.doc(`users/${uid}`)
-    const transactionsRef = firestore.doc(`users/${uid}/transactions/${dayjs().utc().format()}`)
-    const transactionsLastRef = firestore.doc(`users/${uid}/transactions/latest`)
+    const userDataRef = firestore.collection('users').doc(uid)
+    const transactionRef = userDataRef.collection('transactions').doc(confirmationNumber)
+    const transactionsLastRef = userDataRef.collection('transactions').doc('latest')
 
-    const existingLatest = await transactionsLastRef.get()
-    if (existingLatest.exists && existingLatest.data()?.confirmationNumber === confirmationNumber) {
+    const { alreadyConfirmed, userDataJS } = await firestore.runTransaction(async (tx) => {
+      const [existingTx, existingLatest, userDoc] = await Promise.all([
+        tx.get(transactionRef),
+        tx.get(transactionsLastRef),
+        tx.get(userDataRef)
+      ])
+
+      if (
+        existingTx.exists ||
+        (existingLatest.exists && existingLatest.data()?.confirmationNumber === confirmationNumber)
+      ) {
+        return { alreadyConfirmed: true, userDataJS: undefined }
+      }
+
+      if (!userDoc.exists || !userDoc.data()) {
+        throw new https.HttpsError('not-found', 'User record not found.')
+      }
+
+      const currentUserData: User = userDoc.data() as User
+      const { membershipExpiresAt } = currentUserData
+
+      let newMembershipExpiresAt
+      const yearFromNow = dayjs().add(1, 'year')
+      if (membershipExpiresAt) {
+        const membershipExpiresAtPlusOneYear = dayjs(membershipExpiresAt).add(1, 'year')
+        if (membershipExpiresAtPlusOneYear.isBefore(yearFromNow)) {
+          newMembershipExpiresAt = yearFromNow
+        } else {
+          newMembershipExpiresAt = membershipExpiresAtPlusOneYear
+        }
+      } else {
+        newMembershipExpiresAt = yearFromNow
+      }
+
+      const amount = session.amount_total || 0
+      const values = {
+        stripeResponse: { sessionId: session.id, paymentIntentId: confirmationNumber },
+        paidAt: dayjs().utc().format(),
+        paidAmount: amount / 100,
+        confirmationNumber
+      }
+
+      tx.set(transactionRef, values)
+      tx.set(transactionsLastRef, values)
+      tx.set(userDataRef, {
+        notInterestedInBecomingAMember: false,
+        membershipExpiresAt: newMembershipExpiresAt.utc().format()
+      }, { merge: true })
+
+      return { alreadyConfirmed: false, userDataJS: currentUserData }
+    })
+
+    if (alreadyConfirmed) {
       info('Payment already confirmed.', { confirmationNumber })
       return { confirmationNumber }
     }
 
-    const userDoc = await userDataRef.get()
-    const userDataJS: User = userDoc.data() as User
-    const { membershipExpiresAt } = userDataJS
-
-    let newMembershipExpiresAt
-    const yearFromNow = dayjs().add(1, 'year')
-    if (membershipExpiresAt) {
-      const membershipExpiresAtPlusOneYear = dayjs(membershipExpiresAt).add(1, 'year')
-      if (membershipExpiresAtPlusOneYear.isBefore(yearFromNow)) {
-        newMembershipExpiresAt = yearFromNow
-      } else {
-        newMembershipExpiresAt = membershipExpiresAtPlusOneYear
-      }
-    } else {
-      newMembershipExpiresAt = yearFromNow
-    }
-
-    const amount = session.amount_total || 0
-    const values = {
-      stripeResponse: { sessionId: session.id, paymentIntentId: confirmationNumber },
-      paidAt: dayjs().utc().format(),
-      paidAmount: amount / 100,
-      confirmationNumber
-    }
-
-    await Promise.all([
-      transactionsRef.set(values),
-      transactionsLastRef.set(values),
-      userDataRef.set({
-        notInterestedInBecomingAMember: false,
-        membershipExpiresAt: newMembershipExpiresAt.utc().format()
-      }, { merge: true })
-    ])
-      .then(() =>
-        firestore.collection('mail').add({
-          toUids: [userDataJS.uid],
-          bcc: 'membership@belmontrunners.com',
-          template: {
-            name: "welcome",
-            data: {
-              displayName: userDataJS.displayName,
-            },
+    if (userDataJS) {
+      await firestore.collection('mail').add({
+        toUids: [userDataJS.uid],
+        bcc: 'membership@belmontrunners.com',
+        template: {
+          name: 'welcome',
+          data: {
+            displayName: userDataJS.displayName,
           },
-        })
-      )
+        },
+      })
+    }
 
     info('checkout session confirmed.', { confirmationNumber })
     return { confirmationNumber }

@@ -5,98 +5,132 @@
 .mission_statement_area {
 }
 .team_area {
-  background: #f9f9ff;
+  background: var(--br-surface-subtle, #f8fafc);
 }
 
 .team_inner {
-  margin-bottom: -50px;
+  justify-content: center;
 }
 
 .team_item {
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
-  margin-bottom: 50px;
+  padding: 28px 20px;
+  background: var(--br-surface, #ffffff);
+  border-radius: 16px;
+  border: 1px solid var(--br-border, #e2e8f0);
+  box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.06);
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    border-color: #cbd5e1;
+    box-shadow: 0 14px 30px -12px rgba(15, 23, 42, 0.14);
+  }
 
   .team_img {
     position: relative;
+    flex-shrink: 0;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
     overflow: hidden;
+    border: 3px solid var(--br-primary-soft, #eef2ff);
+    box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.18);
 
-    .hover {
-      display: none;
-      position: absolute;
-      left: 0;
+    img,
+    .team_img_placeholder {
       width: 100%;
-      bottom: -70px;
-      text-align: center;
-      @include transition;
-      background: #fff;
+      height: 100%;
+    }
 
-      a {
-        font-size: 14px;
-        color: #dddddd;
-        margin-right: 20px;
-        line-height: 50px;
+    img {
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+    }
 
-        &:last-child {
-          margin-right: 0px;
-        }
-
-        &:hover {
-          i {
-            &:before {
-              background: linear-gradient(to right, #2c28b1 0%, #9b5cf6 70%);
-              -webkit-background-clip: text;
-              -webkit-text-fill-color: transparent;
-            }
-          }
-        }
-      }
+    .team_img_placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--br-primary-soft, #eef2ff);
+      color: var(--br-primary, $baseColor);
+      font-family: $rob;
+      font-size: 36px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      user-select: none;
     }
   }
 
   .team_name {
-    text-align: center;
-    margin-top: 20px;
+    margin-top: 16px;
 
     h4 {
-      margin-bottom: 5px;
-      color: $dip;
-      font-family: $rob;
-      font-weight: 500;
-      font-size: 20px;
-      @include transition;
+      margin: 0 0 4px;
+      color: var(--br-heading, $dip);
+      font-family: $hee;
+      font-weight: 700;
+      font-size: 1.08rem;
     }
 
     p {
-      font-size: 14px;
+      margin: 0;
+      font-size: 0.88rem;
       font-family: $rob;
-      color: $pfont;
-      margin-bottom: 0;
+      color: var(--br-muted, #64748b);
     }
   }
 
-  @media (min-width: 992px) {
-    &:hover {
-      .team_img {
-        &:before {
-          opacity: 1;
-        }
+  .team_social_links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 14px;
 
-        .hover {
-          display: block;
-          bottom: 0;
-        }
-      }
+    a {
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: var(--br-text, #334155);
+      background: var(--br-surface-subtle, #f8fafc);
+      border: 1px solid var(--br-border, #e2e8f0);
+      text-decoration: none;
+      transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
 
-      .team_name {
-        h4 {
-          background: linear-gradient(to right, #2c28b1 0%, #9b5cf6 70%);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-        }
+      &:hover {
+        background: var(--br-primary, $baseColor);
+        border-color: var(--br-primary, $baseColor);
+        color: #ffffff;
       }
     }
   }
+}
+
+.history_milestone_pill {
+  display: inline-block;
+  padding: 4px 12px;
+  margin-bottom: 12px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--br-primary, $baseColor);
+  background: var(--br-primary-soft, #eef2ff);
+}
+
+.history_photo {
+  border-radius: 16px !important;
+  box-shadow: 0 16px 36px -14px rgba(15, 23, 42, 0.22);
 }
 
 /* End Team Area css

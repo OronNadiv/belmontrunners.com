@@ -1,167 +1,124 @@
 import React from 'react'
 import { Select, TextField } from './FinalFormMuiAdapters'
-import dayjs from 'dayjs'
 import { Field } from 'react-final-form'
+import Box from '@mui/material/Box'
 import MenuItem from '@mui/material/MenuItem'
 import {
   ADDRESS1,
   ADDRESS2,
   CITY,
-  DATE_OF_BIRTH,
   DISPLAY_NAME,
   GENDER,
   PHONE,
   STATE,
   ZIP
 } from '../fields'
-import DatePickerWrapper from './DatePickerWrapper'
 import * as PropTypes from 'prop-types'
-import { mustBeNumber, required, birthday, composeValidators } from '../utilities/formValidators'
+import { mustBeNumber, required, composeValidators } from '../utilities/formValidators'
 import statesData from './states_titlecase.json'
 
 const states: { name: string, abbreviation: string }[] = statesData
 
 function UserDetails({ showDisplayName = false }) {
-  const spacer = <div style={{ flexGrow: 0, flexShrink: 0, width: 20 }} />
-
   return (
-    <div className="container-fluid">
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}>
       {showDisplayName && (
-        <div className="row">
-          <Field
-            label="Full name"
-            fullWidth
-            margin="normal"
-            name={DISPLAY_NAME}
-            component={TextField}
-            validate={required}
-          />
-        </div>
-      )}
-      <div className="row">
         <Field
-          label="Address 1"
+          label="Full name"
           fullWidth
-          margin="normal"
-          name={ADDRESS1}
+          name={DISPLAY_NAME}
           component={TextField}
           validate={required}
         />
-      </div>
+      )}
+      <Field
+        label="Address 1"
+        fullWidth
+        name={ADDRESS1}
+        component={TextField}
+        validate={required}
+      />
 
-      <div className="row">
-        <Field
-          label="Address 2"
-          fullWidth
-          margin="normal"
-          name={ADDRESS2}
-          component={TextField}
-          format={value => value || ''} // to field
-          parse={value => value || null} // to json
-        />
-      </div>
+      <Field
+        label="Address 2"
+        fullWidth
+        name={ADDRESS2}
+        component={TextField}
+        format={value => value || ''} // to field
+        parse={value => value || null} // to json
+      />
 
-      <div className="row d-flex justify-content-between align-content-center">
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', sm: '2fr 1fr' },
+          gap: 2
+        }}
+      >
         <Field
           label="City"
-          margin="normal"
+          fullWidth
           name={CITY}
           component={TextField}
           validate={required}
         />
-        {spacer}
         <Field
-          style={{ width: 100 }}
           name={ZIP}
+          fullWidth
           component={TextField}
           validate={composeValidators(required, mustBeNumber)}
           label="Zip"
-          margin="normal"
         />
-      </div>
+      </Box>
 
-      <div className="row d-flex justify-content-between align-content-center">
-        <div className="mt-3 mb-2">
-          <Field
-            style={{ minWidth: 120 }}
-            name={STATE}
-            // @ts-ignore
-            component={Select}
-            validate={required}
-            label="State"
-            // margin='normal'
-            initialValue="CA"
-            width="auto"
-          >
-            {states.map(({ abbreviation, name }, key) => (
-              <MenuItem key={key} value={abbreviation}>
-                {name}
-              </MenuItem>
-            ))}
-          </Field>
-        </div>
-        {spacer}
-        <div className="mt-3 mb-2">
-          <Field
-            style={{ width: 120 }}
-            name={GENDER}
-            // @ts-ignore
-            component={Select}
-            validate={required}
-            label="Gender"
-            // margin='normal'
-            width="auto"
-          >
-            <MenuItem value={'F'}>Female</MenuItem>
-            <MenuItem value={'M'}>Male</MenuItem>
-            <MenuItem value={'O'}>Other</MenuItem>
-          </Field>
-        </div>
-      </div>
-
-      <div className="row d-flex justify-content-between align-items-center">
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+          gap: 2
+        }}
+      >
         <Field
-          style={{ width: 120 }}
-          name={PHONE}
-          component={TextField}
+          name={STATE}
+          fullWidth
+          // @ts-ignore
+          component={Select}
           validate={required}
-          type="tel"
-          label="Phone"
-          margin="normal"
-          InputLabelProps={{
-            shrink: true
-          }}
-        />
-        {spacer}
+          label="State"
+          initialValue="CA"
+        >
+          {states.map(({ abbreviation, name }, key) => (
+            <MenuItem key={key} value={abbreviation}>
+              {name}
+            </MenuItem>
+          ))}
+        </Field>
         <Field
-          style={{ width: 150 }}
-          label="Birthday"
-          margin="normal"
-          name={DATE_OF_BIRTH}
-          type="date"
-          component={DatePickerWrapper}
-          disableFuture
-          openTo="year"
-          views={['year', 'month', 'date']}
-          validate={composeValidators(required, birthday)}
-          emptyLabel={''}
-          format={value => {
-            // to field
-            if (!value) {
-              return null
-            }
-            return dayjs(value, 'YYYY-MM-DD')
-          }}
-          parse={value => {
-            // to json
-            return value.format('YYYY-MM-DD')
-          }}
-          InputLabelProps={{
-            shrink: true
-          }}
-        />
-      </div>
-    </div>
+          name={GENDER}
+          fullWidth
+          // @ts-ignore
+          component={Select}
+          validate={required}
+          label="Gender"
+        >
+          <MenuItem value={'F'}>Female</MenuItem>
+          <MenuItem value={'M'}>Male</MenuItem>
+          <MenuItem value={'O'}>Other</MenuItem>
+        </Field>
+      </Box>
+
+      <Field
+        name={PHONE}
+        fullWidth
+        component={TextField}
+        validate={required}
+        type="tel"
+        label="Phone"
+        InputLabelProps={{
+          shrink: true
+        }}
+      />
+    </Box>
   )
 }
 

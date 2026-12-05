@@ -1,7 +1,11 @@
 import { auth } from '../../firebase'
 import React, { useState, useEffect } from 'react'
-import queryString from 'query-string'
-import { ROOT } from '../../urls'
+import {
+  RECOVER_EMAIL,
+  RESET_PASSWORD,
+  ROOT,
+  VERIFY_EMAIL
+} from '../../urls'
 import { Navigate, useLocation } from 'react-router-dom'
 import {
   EXPIRED_ACTION_CODE,
@@ -50,7 +54,7 @@ const Complete = () => {
   }
 
   useEffect(() => {
-    const query: { mode?: string, oobCode?: string } = queryString.parse(search) || {}
+    const query: { mode?: string, oobCode?: string } = Object.fromEntries(new URLSearchParams(search))
     const { mode, oobCode } = query
 
     ;(async function() {
@@ -60,11 +64,17 @@ const Complete = () => {
           return
         }
         const info = await checkActionCode(auth, oobCode)
+        const allowedModeRoutes: { [key: string]: string } = {
+          resetPassword: RESET_PASSWORD,
+          recoverEmail: RECOVER_EMAIL,
+          verifyEmail: VERIFY_EMAIL
+        }
+        const targetRoute = mode ? allowedModeRoutes[mode] : undefined
         let tmpRedirect
-        if (mode) {
+        if (targetRoute) {
           tmpRedirect = (
             <Navigate
-              to={`/${mode}`}
+              to={targetRoute}
               state={{
                 info,
                 query

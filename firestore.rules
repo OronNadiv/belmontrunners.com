@@ -1,0 +1,107 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function hasPermission(permDoc) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/permissions/$(permDoc)) &&
+        get(/databases/$(database)/documents/permissions/$(permDoc)).data[request.auth.uid] == true;
+    }
+
+    function allowedSelfUserFields() {
+      return [
+        'address1',
+        'address2',
+        'city',
+        'state',
+        'zip',
+        'phone',
+        'gender',
+        'displayName',
+        'photoURL',
+        'visibility',
+        'tosUrl',
+        'tosAcceptedAt',
+        'waverUrl',
+        'waverAcceptedAt',
+        'privacyPolicyUrl',
+        'privacyPolicyAcceptedAt',
+        'createdAt',
+        'lastSignedInAt',
+        'emailVerified',
+        'emailVerificationSentAt'
+      ];
+    }
+
+    function hasValidDisplayName(data) {
+      return !('displayName' in data) ||
+        (data.displayName is string && data.displayName.trim().size() > 0);
+    }
+
+    // Public club run schedule populated by updateEventsCronJob
+    match /events/items {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Permission maps: only readable if the caller holds that permission,
+    // preventing non-privileged users from enumerating admin UIDs.
+    match /permissions/{permDoc} {
+      allow get: if isSignedIn() && resource.data[request.auth.uid] == true;
+      allow list, write: if false;
+    }
+
+    // Subscribers list: only readable by admins with subscribersRead permission
+    match /subscribers/items {
+      allow get: if hasPermission('subscribersRead');
+      allow list, write: if false;
+    }
+
+    // User profiles
+    match /users/{userId} {
+      allow get: if isSelf(userId) || hasPermission('usersRead');
+      allow list: if hasPermission('usersRead');
+
+      // Self-registration cannot set privileged fields such as membershipExpiresAt
+      allow create: if isSelf(userId) &&
+        request.resource.data.keys().hasOnly(allowedSelfUserFields()) &&
+        request.resource.data.displayName is string &&
+        request.resource.data.displayName.trim().size() > 0;
+
+      // Self-updates are restricted to profile fields; usersWrite admins may update notInterestedInBecomingAMember
+      allow update: if (
+          isSelf(userId) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(allowedSelfUserFields()) &&
+          hasValidDisplayName(request.resource.data)
+        ) || (
+          hasPermission('usersWrite') &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['notInterestedInBecomingAMember'])
+        );
+
+      // Deletions are performed server-side via the deleteUser Cloud Function
+      allow delete: if false;
+
+      // Payment transaction records are managed exclusively by Cloud Functions
+      match /transactions/{transactionId} {
+        allow read, write: if false;
+      }
+    }
+
+    // Outbound email queue (Firebase Trigger Email extension) - Admin SDK only
+    match /mail/{mailId} {
+      allow read, write: if false;
+    }
+
+    // Deny all other paths by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

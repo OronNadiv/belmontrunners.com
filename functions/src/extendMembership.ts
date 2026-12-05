@@ -1,4 +1,5 @@
-import * as Admin from 'firebase-admin'
+import { App } from 'firebase-admin/app'
+import { getAdminFirestore } from './adminHelpers'
 import { User } from './User'
 import calc from './membershipUtils'
 import dayjs from 'dayjs'
@@ -7,8 +8,8 @@ import customParseFormat from 'dayjs/plugin/customParseFormat'
 dayjs.extend(utc)
 dayjs.extend(customParseFormat)
 
-const ExtendMembership = (admin: Admin.app.App) => {
-  const firestore = admin.firestore()
+const ExtendMembership = (admin: App) => {
+  const firestore = getAdminFirestore(admin)
   return async () => {
 
     const usersCollection: FirebaseFirestore.QuerySnapshot = await firestore.collection('users').get()

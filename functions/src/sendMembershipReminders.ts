@@ -1,4 +1,5 @@
-import * as Admin from 'firebase-admin'
+import { App } from 'firebase-admin/app'
+import { getAdminFirestore } from './adminHelpers'
 import {User} from './User'
 import calc from './membershipUtils'
 
@@ -11,8 +12,8 @@ dayjs.extend(advancedFormat)
 const MEMBERSHIP_EXPIRES_SOON_DAYS = 14
 const REMINDER_DAYS = 11
 
-const SendMembershipReminders = (admin: Admin.app.App) => {
-  const firestore = admin.firestore();
+const SendMembershipReminders = (admin: App) => {
+  const firestore = getAdminFirestore(admin);
 
   async function wasEmailSent(user: User) {
     const docs = await firestore.collection('mail')
