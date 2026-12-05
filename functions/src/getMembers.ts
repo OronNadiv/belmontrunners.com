@@ -55,6 +55,24 @@ const GetMembers = (admin: App) => {
       )
     }
 
+    const callerDoc = await firestore.collection('users').doc(context.auth.uid).get()
+    const callerData = callerDoc.data() as User | undefined
+    if (!callerData || !calc(callerData).isAMember) {
+      warn("permission-denied. Current user is not a member.", {
+        hasContext: !!context,
+        hasAuth: !!context.auth,
+        hasUid: !!context.auth.uid
+      })
+
+      throw new https.HttpsError(
+        'permission-denied',
+        JSON.stringify({
+          status: 403,
+          message: 'user is not a member.'
+        })
+      )
+    }
+
     const applyFilters = (user: User) => {
       if (!context || !context.auth) {
         throw new https.HttpsError(
@@ -70,7 +88,7 @@ const GetMembers = (admin: App) => {
         foundCurrentUser = true
         if (!calc(user).isAMember) {
           warn("permission-denied. Current user is not a memeber.", {
-            hasContext: context,
+            hasContext: !!context,
             hasAuth: context && !!context.auth,
             hasUid: context && context.auth && !!context.auth.uid
           })
@@ -119,7 +137,7 @@ const GetMembers = (admin: App) => {
       })
       .filter((user: User) => {
         if (!user.uid) {
-          warn("A memeber without a uid. ", { user })
+          warn("A member without a uid.", { hasMembership: true })
         }
         return !!user.uid
       })
