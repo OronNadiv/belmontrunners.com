@@ -1,12 +1,19 @@
 import React, { useEffect, useState } from 'react'
 import * as EmailValidator from 'email-validator'
 import { httpsCallable } from 'firebase/functions'
-import { IconButton, Snackbar } from '@mui/material'
-import { Close as CloseIcon } from '@mui/icons-material'
-import { functions, auth } from '../../firebase';
+import { Alert, AlertColor, Box, IconButton, Snackbar, Typography } from '@mui/material'
+import { Close as CloseIcon, MailOutline as MailOutlineIcon } from '@mui/icons-material'
+import { functions, auth } from '../../firebase'
 import { RecaptchaVerifier } from 'firebase/auth'
 
 const DEFAULT_PLACE_HOLDER = 'Your email address'
+
+const SEVERITY_MAP: Record<string, AlertColor> = {
+  'alert-success': 'success',
+  'alert-warning': 'warning',
+  'alert-danger': 'error',
+  'alert-info': 'info'
+}
 
 const Subscribe = () => {
   const [email, setEmail] = useState('')
@@ -141,73 +148,117 @@ My email address is: ${email}`
       })
   }, [recaptchaVerifier])
 
+  const alertSeverity: AlertColor = SEVERITY_MAP[messageLevel] || 'info'
 
   return (
     <section className="subscribe_area pad_btm">
       <div className="container">
-        <div className="main_title">
-          <h2>Weekly email</h2>
-        </div>
-        <div className="row">
-          <div className="col-lg-5 col-md-6 col-sm-6 mx-auto">
-            <div className="single-footer-widget">
-              <p className="text-center">
-                Get updates about runs and other events.
-              </p>
-              <div id="mc_embed_signup">
-                <div className="subscribe_form">
-                  <div style={{
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    gap: '10px',
-                    justifyContent: 'center',
-                  }}>
-                    <input
-                      name="EMAIL"
-                      placeholder={placeholder}
-                      onFocus={() => setPlaceholder('')}
-                      onBlur={() => setPlaceholder(DEFAULT_PLACE_HOLDER)}
-                      required
-                      type="email"
-                      onChange={event => setEmail(event.target.value)}
-                      value={email}
-                      style={{
-                        flex: '1 1 200px',
-                        maxWidth: '340px',
-                        height: '40px',
-                        border: '1px solid #333333',
-                        borderRadius: '20px',
-                        paddingLeft: '20px',
-                        paddingRight: '20px',
-                        fontSize: '13px',
-                        color: '#999999',
-                        background: '#fff',
-                      }}
-                    />
-                    <button
-                      className="btn sub-btn"
-                      disabled={isSubmitting}
-                      ref={ref => setRecaptcha(ref)}
-                      onClick={e => {
-                        e && e.preventDefault()
-                        setIsSubmitting(true)
-                      }}
-                      style={{
-                        position: 'static',
-                        right: 'auto',
-                      }}
-                    >
-                      Subscribe
-                    </button>
-                  </div>
-                  <div role="alert" className={'mt-10 alert ' + messageLevel}>
-                    {message}
-                  </div>
-                </div>
-              </div>
-            </div>
+        <Box
+          sx={{
+            maxWidth: 760,
+            mx: 'auto',
+            px: { xs: 2.5, sm: 5 },
+            py: { xs: 4, sm: 5.5 },
+            borderRadius: '20px',
+            background: 'linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%)',
+            border: '1px solid #e0e7ff',
+            textAlign: 'center'
+          }}
+        >
+          <Box
+            sx={{
+              width: 48,
+              height: 48,
+              mx: 'auto',
+              mb: 2,
+              borderRadius: '14px',
+              backgroundColor: '#ffffff',
+              border: '1px solid #e0e7ff',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: 'var(--br-primary, #4f46e5)',
+              boxShadow: '0 4px 12px -4px rgba(79, 70, 229, 0.2)'
+            }}
+          >
+            <MailOutlineIcon />
+          </Box>
+          <Typography
+            component="h2"
+            sx={{
+              fontFamily: "var(--br-font-display, 'Plus Jakarta Sans', 'Inter', sans-serif)",
+              fontSize: { xs: '1.6rem', sm: '2rem' },
+              fontWeight: 700,
+              letterSpacing: '-0.02em',
+              color: 'var(--br-heading, #0f172a)',
+              mb: 1
+            }}
+          >
+            Weekly email
+          </Typography>
+          <Typography
+            sx={{
+              color: 'var(--br-muted, #64748b)',
+              fontSize: '1rem',
+              mb: 3.5,
+              maxWidth: 460,
+              mx: 'auto'
+            }}
+          >
+            Get updates about weekly group runs, special routes, and club events.
+          </Typography>
+
+          <div id="mc_embed_signup">
+            <Box
+              sx={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: '10px',
+                justifyContent: 'center',
+                maxWidth: 480,
+                mx: 'auto'
+              }}
+            >
+              <input
+                name="EMAIL"
+                aria-label="Email address for weekly updates"
+                placeholder={placeholder}
+                onFocus={() => setPlaceholder('')}
+                onBlur={() => setPlaceholder(DEFAULT_PLACE_HOLDER)}
+                required
+                type="email"
+                onChange={event => setEmail(event.target.value)}
+                value={email}
+                className="subscribe_modern_input"
+              />
+              <button
+                className="subscribe_modern_btn"
+                disabled={isSubmitting}
+                ref={ref => setRecaptcha(ref)}
+                onClick={e => {
+                  e && e.preventDefault()
+                  setIsSubmitting(true)
+                }}
+              >
+                {isSubmitting ? 'Subscribing...' : 'Subscribe'}
+              </button>
+            </Box>
+            {message && (
+              <Alert
+                severity={alertSeverity}
+                sx={{
+                  mt: 2.5,
+                  maxWidth: 480,
+                  mx: 'auto',
+                  borderRadius: '12px',
+                  textAlign: 'left'
+                }}
+              >
+                {message}
+              </Alert>
+            )}
           </div>
-        </div>
+        </Box>
       </div>
       {captchaFailed && (
         <Snackbar

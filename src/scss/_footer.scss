@@ -2,182 +2,117 @@
 
 /*============== footer-area css ===============*/
 .footer-area {
-  background: #04091e;
+  background: #0f172a;
+  color: #cbd5e1;
+  padding: 56px 0 36px;
 }
 
-.single-footer-widget {
-  p {
-    margin-bottom: 0px;
-  }
+.footer-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
 
-  .instafeed {
-    margin-left: -5px;
-    margin-right: -5px;
+.footer-brand {
+  max-width: 340px;
 
-    li {
-      margin: 5px;
-    }
-  }
-
-  .subscribe_form {
-    padding-top: 25px;
-  }
-
-  .input-group {
-    display: block !important;
-  }
-
-  input {
-    max-width: 340px;
-    width: 100%;
-    border: 1px solid #333333;
-    font-size: 13px;
-    line-height: 40px;
-    padding-right: 40px;
-    height: 40px;
-    color: #999999;
-    border-radius: 20px;
-    background: #fff;
-    padding-left: 20px;
-    @include placeholder {
-      color: #999999;
-    }
-
-    &:focus {
-      outline: none;
-    }
-  }
-
-  .sub-btn {
-    background-image: linear-gradient(to right, #2c28b1 0%, #9b5cf6 51%, #2c28b1 100%);
-    background-size: 200% auto;
-    color: #fff;
-    font-weight: 500;
-    line-height: 40px;
-    font-size: 12px;
-    padding: 0px 38px;
+  .footer-brand-name {
     display: inline-block;
-    cursor: pointer;
-    position: absolute;
-    top: 0px;
-    right: -26px;
-    border-radius: 20px;
-    @include transition;
+    font-family: $hee;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+    text-decoration: none;
+  }
 
-    &:hover {
-      color: #fff;
-      background-position: right center;
-    }
+  .footer-tagline {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: #94a3b8;
   }
 }
 
-.ab_wd {
-  p {
-    max-width: 230px;
-  }
-}
-
-.contact_wd {
-  margin-right: -15px;
-
-  p {
-    margin-bottom: 15px;
-  }
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
 
   a {
-    display: block;
-    color: $baseColor;
-    font-size: 24px;
-    font-family: $rob;
+    color: #cbd5e1;
+    font-size: 0.92rem;
     font-weight: 500;
-    margin-bottom: 10px;
+    text-decoration: none;
+    transition: color 180ms ease;
 
-    & + a {
-      margin-bottom: 0px;
+    &:hover {
+      color: #ffffff;
     }
   }
 }
 
-.tp_widgets {
-  .list {
-    li {
-      margin-bottom: 12px;
+.footer-social {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 
-      a {
-        color: #fff;
-        font-size: 14px;
-        font-weight: 300;
-        font-family: $rob;
-      }
+  a {
+    font-size: 15px;
+    color: #e2e8f0;
+    background: rgba(255, 255, 255, 0.08);
+    height: 38px;
+    width: 38px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
 
-      &:last-child {
-        margin-bottom: 0px;
-      }
+    &:hover {
+      color: #ffffff;
+      background: var(--br-primary, $baseColor);
+      transform: translateY(-1px);
     }
   }
-}
-
-.news_widgets {
-  p {
-    color: #fff;
-    opacity: .6;
-  }
-}
-
-.footer_title {
-  font-size: 18px;
-  line-height: 24px;
-  font-weight: bold;
-  font-family: $hee;
-  text-transform: uppercase;
-  color: #fff;
-  margin-bottom: 28px;
-}
-
-.border_line {
-  width: 100%;
-  height: 1px;
-  background: #333333;
-  margin-top: 30px;
 }
 
 .footer-bottom {
-  padding-top: 45px;
+  padding-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 
   .footer-text {
-    color: #fff;
-    opacity: .6;
-
-    i {
-      opacity: 1;
-    }
+    margin: 0;
+    color: #94a3b8;
+    font-size: 0.85rem;
 
     a {
-      color: $baseColor;
-      opacity: 1;
-    }
-  }
-
-  .footer-social {
-    //text-align: right;
-
-    a {
-      font-size: 14px;
-      line-height: 30px;
-      color: #fff;
-      margin-left: 6px;
-      transition: all 0.3s linear;
-      background: #1e2235;
-      height: 30px;
-      width: 30px;
-      text-align: center;
-      display: inline-block;
-      @include transition;
+      color: #a5b4fc;
+      text-decoration: none;
+      font-weight: 500;
 
       &:hover {
-        color: #fff;
-        background: $baseColor;
+        color: #ffffff;
+        text-decoration: underline;
       }
     }
+  }
+}
+
+@media (max-width: 767px) {
+  .footer-top,
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
