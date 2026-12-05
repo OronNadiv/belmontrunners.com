@@ -28,7 +28,7 @@ import { animateScroll } from 'react-scroll'
 import googleLibPhoneNumber from 'google-libphonenumber'
 import _, { compose } from 'underscore'
 import { connect } from 'react-redux'
-import { Avatar, Checkbox, IconButton } from '@mui/material'
+import { Avatar, Box, Checkbox, CircularProgress, IconButton, Paper, Typography } from '@mui/material'
 import { getAvatar, IRedisState, IUser } from '../../entities/User'
 import { ROOT } from '../../urls'
 import { Navigate } from 'react-router-dom'
@@ -308,9 +308,26 @@ function UsersPage({ firebaseUser, allowDelete, allowRead, allowWrite }: Props) 
   }
 
   return (
-    <>
-      {
-        rowToDelete &&
+    <Box sx={{ maxWidth: 1280, mx: 'auto', px: { xs: 2, sm: 3 }, py: { xs: 4, sm: 5 } }}>
+      <Box sx={{ mb: 3 }}>
+        <Typography
+          component="h1"
+          variant="h4"
+          sx={{
+            fontFamily: "var(--br-font-display, 'Plus Jakarta Sans', 'Inter', sans-serif)",
+            fontWeight: 700,
+            color: 'var(--br-heading, #0f172a)',
+            letterSpacing: '-0.02em'
+          }}
+        >
+          Users Management
+        </Typography>
+        <Typography variant="body2" sx={{ color: 'var(--br-muted, #64748b)', mt: 0.5 }}>
+          View, edit, export, or remove registered club accounts
+        </Typography>
+      </Box>
+
+      {rowToDelete && (
         <ConfirmDeletion
           row={rowToDelete}
           onClose={async (shouldDelete: boolean) => {
@@ -334,19 +351,31 @@ function UsersPage({ firebaseUser, allowDelete, allowRead, allowWrite }: Props) 
             }
           }}
         />
-      }
+      )}
 
-      {
-        !rows.length ? '' :
+      {!rows.length ? (
+        <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
+          <CircularProgress />
+        </Box>
+      ) : (
+        <Paper
+          elevation={0}
+          sx={{
+            borderRadius: '16px',
+            border: '1px solid var(--br-border, #e2e8f0)',
+            overflow: 'hidden'
+          }}
+        >
           <MUIDataTable
             title={'Users List'}
             data={rows}
             columns={columns}
             options={{
+              elevation: 0,
               selectableRows: allowDelete ? 'single' : 'none',
               print: false,
               rowsPerPage: 100,
-              tableBodyMaxHeight: `${height/1.5}px`,
+              tableBodyMaxHeight: `${height / 1.5}px`,
               onDownload: (buildHead, buildBody, cols, tableData) => {
                 const safeData = tableData.map((entry: any) => ({
                   ...entry,
@@ -356,21 +385,26 @@ function UsersPage({ firebaseUser, allowDelete, allowRead, allowWrite }: Props) 
                 }))
                 return `\uFEFF${buildHead(cols)}${buildBody(safeData)}`
               },
-              // eslint-disable-next-line react/display-name
               customToolbarSelect: (selectedRows) => {
                 const { dataIndex } = selectedRows.data[0]
                 const row = rows[dataIndex]
-                return allowDelete &&
-                  <IconButton aria-label="Delete" disabled={isSubmitting} onClick={() => {
-                    row && setRowToDelete(row)
-                  }}>
+                return allowDelete && (
+                  <IconButton
+                    aria-label="Delete"
+                    disabled={isSubmitting}
+                    onClick={() => {
+                      row && setRowToDelete(row)
+                    }}
+                  >
                     <DeleteIcon />
                   </IconButton>
+                )
               }
             }}
           />
-      }
-    </>
+        </Paper>
+      )}
+    </Box>
   )
 }
 
