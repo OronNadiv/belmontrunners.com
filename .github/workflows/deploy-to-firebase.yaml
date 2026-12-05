@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 concurrency:
   group: deploy-main
@@ -42,7 +43,8 @@ jobs:
       - run: npm test --prefix functions
       - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
         with:
-          credentials_json: ${{ secrets.GOOGLE_APPLICATION_CREDENTIALS_JSON }}
+          workload_identity_provider: projects/623861554235/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: firebase-adminsdk-vbiv2@belmont-runners-1548537264040.iam.gserviceaccount.com
       - run: npm install -g firebase-tools@15.38.1
       - run: firebase deploy --force --only firestore:rules
       - run: firebase deploy --force --only storage
