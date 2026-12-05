@@ -29,20 +29,33 @@ type DriveThumbnailSize =
   | typeof DRIVE_THUMBNAIL_SZ_CARD
   | typeof DRIVE_THUMBNAIL_SZ_LIGHTBOX
 
+/** Return url only if it parses as a valid https: URL, otherwise undefined. */
+function ensureHttpsUrl(url: string): string | undefined {
+  try {
+    const parsed = new URL(url)
+    return parsed.protocol === 'https:' ? parsed.toString() : undefined
+  } catch {
+    return undefined
+  }
+}
+
 /** Sheet / Firestore raw value → URL safe for <img>. Drive → thumbnail; only sz differs for card vs lightbox. */
-function imageUrlFromSheetRaw(raw: string, driveThumbnailSize: DriveThumbnailSize): string {
+function imageUrlFromSheetRaw(
+  raw: string,
+  driveThumbnailSize: DriveThumbnailSize
+): string | undefined {
   const trimmed = raw.trim()
   if (/drive\.google\.com\/thumbnail\?/i.test(trimmed)) {
-    if (trimmed.includes('sz=')) {
-      return trimmed.replace(/([?&])sz=[^&]*/, `$1sz=${driveThumbnailSize}`)
-    }
-    return `${trimmed}&sz=${driveThumbnailSize}`
+    const updated = trimmed.includes('sz=')
+      ? trimmed.replace(/([?&])sz=[^&]*/, `$1sz=${driveThumbnailSize}`)
+      : `${trimmed}&sz=${driveThumbnailSize}`
+    return ensureHttpsUrl(updated)
   }
   const id = extractGoogleDriveFileId(trimmed)
   if (id) {
     return `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=${driveThumbnailSize}`
   }
-  return trimmed
+  return ensureHttpsUrl(trimmed)
 }
 
 function eventImageUrlFromEvent(

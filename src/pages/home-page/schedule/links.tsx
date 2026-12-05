@@ -21,12 +21,23 @@ const PillLink = styled('a')({
   }
 })
 
+const SAFE_EVENT_ID_REGEX = /^[A-Za-z0-9_-]+$/
+
+function sanitizeEventId(raw: string): string | undefined {
+  const trimmed = raw.trim()
+  return SAFE_EVENT_ID_REGEX.test(trimmed) ? trimmed : undefined
+}
+
 export const getMapLink = (eventElement: string) => {
+  const safeId = sanitizeEventId(eventElement)
+  if (!safeId) {
+    return null
+  }
   return (
     <PillLink
       target="_blank"
       rel="noopener noreferrer"
-      href={`https://maps.app.goo.gl/${eventElement}`}
+      href={`https://maps.app.goo.gl/${encodeURIComponent(safeId)}`}
     >
       <i className="fas fa-map-marker-alt" />
       <span>Meeting Point</span>
@@ -35,11 +46,15 @@ export const getMapLink = (eventElement: string) => {
 }
 
 export const getFacebookEventLink = (eventElement: string) => {
+  const safeId = sanitizeEventId(eventElement)
+  if (!safeId) {
+    return null
+  }
   return (
     <PillLink
       target="_blank"
       rel="noopener noreferrer"
-      href={`https://www.facebook.com/events/${eventElement}`}
+      href={`https://www.facebook.com/events/${encodeURIComponent(safeId)}`}
     >
       <i className="fab fa-facebook-square" />
       <span>Facebook Event</span>

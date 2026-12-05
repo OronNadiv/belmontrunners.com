@@ -158,11 +158,13 @@ describe('Cloud Functions entrypoints (index.ts)', () => {
 
     expect(res.set).toHaveBeenCalledWith(
       expect.objectContaining({
+        'cache-control': 'public, max-age=300, s-maxage=900',
         'content-type': 'text/calendar; charset=UTF-8',
         'x-content-type-options': 'nosniff',
         'x-frame-options': 'SAMEORIGIN'
       })
     )
+    expect(res.set.mock.calls[0][0]).not.toHaveProperty('x-xss-protection')
     expect(res.send).toHaveBeenCalledWith(Buffer.from('BEGIN:VCALENDAR\nEND:VCALENDAR'))
 
     const boom = new Error('ical error')
