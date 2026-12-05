@@ -2,11 +2,15 @@ import { App } from 'firebase-admin/app'
 import { getAdminFirestore } from './adminHelpers'
 import dayjs, { Dayjs } from 'dayjs'
 import isBetween from 'dayjs/plugin/isBetween'
-import objectSupport from 'dayjs/plugin/objectSupport'
+import timezone from 'dayjs/plugin/timezone'
+import utc from 'dayjs/plugin/utc'
 import got from 'got'
 
 dayjs.extend(isBetween)
-dayjs.extend(objectSupport)
+dayjs.extend(utc)
+dayjs.extend(timezone)
+
+const CLUB_TIMEZONE = 'America/Los_Angeles'
 
 const csv = require('csvtojson')
 
@@ -38,8 +42,32 @@ interface CSVEvent {
   weather: Weather
 }
 
-const eventToDayjs = (event: CSVEvent): Dayjs =>
-  dayjs(new Date(event.year, event.month, event.day, event.hour || 0, event.minute || 0))
+const pad2 = (value: number | string | undefined): string =>
+  String(Number(value) || 0).padStart(2, '0')
+
+const eventToDayjs = (event: CSVEvent): Dayjs => {
+  const year = Number(event.year)
+  const month = Number(event.month) + 1
+  const day = Number(event.day)
+  if (
+    !Number.isInteger(year) ||
+    !Number.isInteger(month) ||
+    !Number.isInteger(day) ||
+    year < 1900 ||
+    month < 1 ||
+    month > 12 ||
+    day < 1 ||
+    day > 31
+  ) {
+    return dayjs(NaN)
+  }
+  const hour = Number(event.hour) || 0
+  const minute = Number(event.minute) || 0
+  return dayjs.tz(
+    `${year}-${pad2(month)}-${pad2(day)} ${pad2(hour)}:${pad2(minute)}:00`,
+    CLUB_TIMEZONE
+  )
+}
 
 interface RawWeather {
   dt: number

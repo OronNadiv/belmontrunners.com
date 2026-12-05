@@ -1,6 +1,13 @@
 import dayjs from 'dayjs'
+import timezone from 'dayjs/plugin/timezone'
+import utc from 'dayjs/plugin/utc'
 import got from 'got'
 import UpdateEvents from '../src/updateEvents'
+
+dayjs.extend(utc)
+dayjs.extend(timezone)
+
+const CLUB_TIMEZONE = 'America/Los_Angeles'
 
 const mockGotJson = jest.fn()
 
@@ -45,12 +52,13 @@ describe('UpdateEvents', () => {
     `${d.year()},${d.month() + 1},${d.date()},${d.hour()},${d.minute()},FALSE,${subject},Run details,Twin Pines`
 
   it('filters past events, sorts upcoming events, interpolates weather, and saves to firestore', async () => {
-    const past = dayjs().subtract(5, 'day').hour(8).minute(0).second(0)
-    const event1 = dayjs().add(1, 'day').hour(9).minute(30).second(0)
-    const event2 = dayjs().add(1, 'day').hour(12).minute(0).second(0)
+    const past = dayjs().tz(CLUB_TIMEZONE).subtract(5, 'day').hour(8).minute(0).second(0)
+    const event1 = dayjs().tz(CLUB_TIMEZONE).add(1, 'day').hour(9).minute(30).second(0)
+    const event2 = dayjs().tz(CLUB_TIMEZONE).add(1, 'day').hour(12).minute(0).second(0)
 
     const csvText = [
       'year,month,day,hour,minute,is-special-event,subject,what,where',
+      ',,,,,,,,',
       makeCsvRow(event2, 'Later Run'),
       makeCsvRow(past, 'Past Run'),
       makeCsvRow(event1, 'Early Run')
@@ -122,7 +130,7 @@ describe('UpdateEvents', () => {
   })
 
   it('logs sanitized error and still saves events when OpenWeatherMap fails', async () => {
-    const upcoming = dayjs().add(2, 'day').hour(8).minute(0).second(0)
+    const upcoming = dayjs().tz(CLUB_TIMEZONE).add(2, 'day').hour(8).minute(0).second(0)
     const csvText = [
       'year,month,day,hour,minute,is-special-event,subject,what,where',
       makeCsvRow(upcoming, 'Morning Run')
@@ -150,7 +158,7 @@ describe('UpdateEvents', () => {
   })
 
   it('skips firestore write when there are no upcoming events', async () => {
-    const past = dayjs().subtract(10, 'day')
+    const past = dayjs().tz(CLUB_TIMEZONE).subtract(10, 'day')
     const csvText = [
       'year,month,day,hour,minute,is-special-event,subject,what,where',
       makeCsvRow(past, 'Old Run')
