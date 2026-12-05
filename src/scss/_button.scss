@@ -4,160 +4,166 @@
 ============================================================================================ */
 .main_btn{
 	display: inline-block;
-	background-image: linear-gradient(to right, #2c28b1 0%, #9b5cf6 51%, #2c28b1 100%);
-    background-size: 200% auto;
-	padding: 0px 35px;
+	background: var(--br-primary, $baseColor);
+	padding: 0px 28px;
 	color: #fff;
 	font-family: $rob;
-	font-size: 13px;
-	font-weight: 500;
-	line-height: 50px;
-	border-radius: 5px;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 46px;
+	border-radius: 10px;
 	outline: none !important;
-	box-shadow: none !important;
+	box-shadow: 0 4px 14px -4px rgba(79, 70, 229, 0.4);
 	text-align: center;
 	cursor: pointer;
 	@include transition;
 	&:hover{
-		background-position: right center;
-        color: #fff;
+		background: var(--br-primary-dark, #3730a3);
+		transform: translateY(-1px);
+		box-shadow: 0 8px 20px -6px rgba(79, 70, 229, 0.5);
+		color: #fff;
 	}
 }
 .main_btn2{
 	display: inline-block;
-	background: $baseColor;
-	padding: 0px 32px;
+	background: var(--br-primary, $baseColor);
+	padding: 0px 28px;
 	color: #fff;
 	font-family: $rob;
-	font-size: 13px;
-	font-weight: 500;
-	line-height: 38px;
-	border-radius: 0px;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 40px;
+	border-radius: 10px;
 	outline: none !important;
 	box-shadow: none !important;
 	text-align: center;
-	border: 1px solid $baseColor;
+	border: 1px solid var(--br-primary, $baseColor);
 	cursor: pointer;
 	@include transition;
 	&:hover{
-		background: transparent;
-		color: $baseColor;
+		background: var(--br-primary-soft, #eef2ff);
+		color: var(--br-primary, $baseColor);
 	}
 }
 .submit_btn{
 	width: auto;
 	display: inline-block;
-	background-image: linear-gradient(to right, #2c28b1 0%, #9b5cf6 51%, #2c28b1 100%);
-    background-size: 200% auto;
-	padding: 0px 50px;
+	background: var(--br-primary, $baseColor);
+	padding: 0px 36px;
 	color: #fff;
 	font-family: $rob;
-	font-size: 13px;
-	font-weight: 500;
-	line-height: 50px;
-	border-radius: 0px;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 46px;
+	border-radius: 10px;
 	outline: none !important;
-	box-shadow: none !important;
+	box-shadow: 0 4px 14px -4px rgba(79, 70, 229, 0.4);
 	text-align: center;
 	cursor: pointer;
 	@include transition;
 	&:hover{
-		background-position: right center;
+		background: var(--br-primary-dark, #3730a3);
+		transform: translateY(-1px);
 		color: #fff;
 	}
 }
 
 .white_btn{
 	display: inline-block;
-	background: #f9f9ff;
-	padding: 0px 50px;
-	color: $dip;
+	background: var(--br-surface-subtle, #f8fafc);
+	padding: 0px 32px;
+	color: var(--br-heading, $dip);
 	font-family: $rob;
-	font-size: 12px;
-	font-weight: 500;
-	line-height: 50px;
-	border-radius: 0px;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 46px;
+	border-radius: 10px;
+	border: 1px solid var(--br-border, #e2e8f0);
 	outline: none !important;
 	box-shadow: none !important;
 	text-align: center;
 	cursor: pointer;
 	@include transition;
 	&:hover{
-		background: $baseColor;
+		background: var(--br-primary, $baseColor);
+		border-color: var(--br-primary, $baseColor);
 		color: #fff;
 	}
 }
 .banner_btn{
-	background-image: linear-gradient(to right, #2c28b1 0%, #9b5cf6 51%, #2c28b1 100%);
-	background-size: 200% auto;
+	background: var(--br-primary, $baseColor);
 	color: #fff;
-	font-weight: 500;
-	line-height: 40px;
-	font-size: 13px;
-	padding: 0px 38px;
+	font-weight: 600;
+	line-height: 44px;
+	font-size: 14px;
+	padding: 0px 32px;
 	display: inline-block;
 	cursor: pointer;
-	border-radius: 20px;
+	border-radius: 9999px;
+	box-shadow: 0 6px 18px -4px rgba(79, 70, 229, 0.45);
 	@include transition;
 
 	&:hover {
 		color: #fff;
-		background-position: right center;
+		background: var(--br-primary-dark, #3730a3);
+		transform: translateY(-1px);
 	}
 }
 .white_bg_btn{
 	background: #fff;
 	display: inline-block;
-	color: $dip;
-	line-height: 40px;
+	color: var(--br-heading, $dip);
+	line-height: 42px;
 	padding: 0px 28px;
 	font-size: 14px;
 	font-family: $rob;
-	font-weight: 500;
-	text-transform: uppercase;
+	font-weight: 600;
+	border-radius: 10px;
 	@include transition;
-	border: none;
+	border: 1px solid var(--br-border, #e2e8f0);
 	&:hover{
-		background: $baseColor;
+		background: var(--br-primary, $baseColor);
+		border-color: var(--br-primary, $baseColor);
 		color: #fff;
 	}
 }
 .blog_btn{
-	border: 1px solid #eeeeee;
-	background: #f9f9ff;
-	padding: 0px 32px;
-	font-size: 13px;
-	font-weight: 500;
+	border: 1px solid var(--br-border, #e2e8f0);
+	background: var(--br-surface-subtle, #f8fafc);
+	padding: 0px 28px;
+	font-size: 14px;
+	font-weight: 600;
 	font-family: $rob;
-	color: $dip;
-	line-height: 34px;
+	color: var(--br-heading, $dip);
+	line-height: 36px;
+	border-radius: 10px;
 	display: inline-block;
+	@include transition;
 	&:hover{
-		background: $baseColor;
-		border-color: $baseColor;
+		background: var(--br-primary, $baseColor);
+		border-color: var(--br-primary, $baseColor);
 		color: #fff;
 	}
 }
 
 .tickets_btn{
 	display: inline-block;
-	background-image: linear-gradient(to right, #2c28b1 0%, #9b5cf6 51%, #2c28b1 100%);
-    background-size: 200% auto;
+	background: var(--br-primary, $baseColor);
 	padding: 0px 28px;
 	color: #fff;
 	font-family: $rob;
-	font-size: 13px;
-	font-weight: 500;
-	line-height: 40px;
-	border-radius: 3px;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 42px;
+	border-radius: 10px;
 	outline: none !important;
 	box-shadow: none !important;
 	text-align: center;
 	cursor: pointer;
 	@include transition;
 	&:hover{
-		background-position: right center;
-        color: #fff;
+		background: var(--br-primary-dark, #3730a3);
+		color: #fff;
 	}
 }
 

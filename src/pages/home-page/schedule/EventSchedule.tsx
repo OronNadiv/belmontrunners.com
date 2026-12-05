@@ -3,9 +3,13 @@ import dayjs, { Dayjs } from 'dayjs'
 import objectSupport from 'dayjs/plugin/objectSupport'
 dayjs.extend(objectSupport)
 import CalendarSelector from './CalendarSelector'
-import ExpendMoreIcon from '@mui/icons-material/ExpandMore'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import CloseIcon from '@mui/icons-material/Close'
-import { IconButton } from '@mui/material'
+import DirectionsRunOutlinedIcon from '@mui/icons-material/DirectionsRunOutlined'
+import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
+import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
+import StarOutlineIcon from '@mui/icons-material/StarOutline'
+import { Box, Button, Chip, Skeleton, Typography } from '@mui/material'
 
 import { firestore } from '../../../firebase'
 import { doc, getDoc } from 'firebase/firestore'
@@ -15,17 +19,30 @@ import { CITY_ID } from './constants'
 import { eventImageLightboxSrc, eventImageSrc } from './utils'
 import { getFacebookEventLink, getMapLink } from './links'
 import {
+  ActionLinksRow,
+  BadgeRow,
+  DateBadge,
+  DateBadgeDay,
+  DateBadgeDow,
+  DateBadgeMonth,
+  DateBadgeTime,
+  EventCard,
   EventDetailsColumn,
   EventImageStripButton,
   EventImageStripImg,
-  EventRow,
+  EventInfoLine,
+  EventList,
+  EventTitle,
   ImageLightboxCloseButton,
   ImageLightboxContent,
   ImageLightboxDialog,
   ImageLightboxImg,
-  MembersOnlyBadgeImg,
-  RunnerIconImg,
-  WeatherAside
+  WeatherAside,
+  WeatherDescText,
+  WeatherIconImg,
+  WeatherMeta,
+  WeatherPill,
+  WeatherTempText
 } from './styles'
 
 function EventSchedule() {
@@ -33,6 +50,7 @@ function EventSchedule() {
   const [filteredEvents, setFilteredEvents] = useState<CSVEvent[]>([])
   const [daysAhead, setDaysAhead] = useState(15)
   const [loadMoreClicked, setLoadMoreClicked] = useState(0)
+  const [isLoading, setIsLoading] = useState(true)
   const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null)
 
   const fetchEventsFromFirestore = async () => {
@@ -43,17 +61,24 @@ function EventSchedule() {
 
   useEffect(() => {
     ;(async function () {
-      const payload = await fetchEventsFromFirestore()
-      const list = payload?.values ?? []
-      list.forEach((event: CSVEvent) => {
-        event.moment = dayjs(event)
-      })
-      setEvents(list)
+      try {
+        const payload = await fetchEventsFromFirestore()
+        const list = (payload?.values ?? []).map((event: CSVEvent) => ({
+          ...event,
+          moment: dayjs(event)
+        }))
+        setEvents(list)
+      } catch (err) {
+        console.error('Failed to load events:', err)
+      } finally {
+        setIsLoading(false)
+      }
     })()
   }, [])
 
   useEffect(() => {
     if (!events.length) {
+      setFilteredEvents([])
       return
     }
     const startOfToday = dayjs().startOf('day')
@@ -96,67 +121,156 @@ function EventSchedule() {
       <div className="container">
         <div className="main_title">
           <h2>Upcoming Events</h2>
+          <p>Weekly group runs &amp; special club events across the Mid-Peninsula</p>
         </div>
-        <div className="d-flex flex-row-reverse mb-3">
+
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 1.5,
+            mb: 2.5
+          }}
+        >
+          <Typography
+            variant="body2"
+            sx={{ color: 'var(--br-muted, #64748b)', fontWeight: 500 }}
+          >
+            {isLoading
+              ? 'Loading schedule...'
+              : `Showing ${filteredEvents.length} upcoming ${filteredEvents.length === 1 ? 'event' : 'events'}`}
+          </Typography>
           <CalendarSelector />
-        </div>
+        </Box>
+
         <div className="event_schedule_inner">
-          <div className="tab-content" id="myTabContent">
-            <div
-              className="tab-pane fade show active"
-              id="home"
-              role="tabpanel"
-              aria-labelledby="home-tab"
+          {isLoading ? (
+            <EventList>
+              {[0, 1, 2].map((item) => (
+                <Box
+                  key={item}
+                  sx={{
+                    p: 2.5,
+                    borderRadius: '16px',
+                    border: '1px solid var(--br-border, #e2e8f0)',
+                    backgroundColor: '#ffffff'
+                  }}
+                >
+                  <Skeleton variant="text" width="35%" height={28} />
+                  <Skeleton variant="text" width="70%" height={22} />
+                  <Skeleton variant="text" width="55%" height={20} />
+                </Box>
+              ))}
+            </EventList>
+          ) : filteredEvents.length === 0 ? (
+            <Box
+              sx={{
+                textAlign: 'center',
+                py: 6,
+                px: 3,
+                borderRadius: '16px',
+                border: '1px solid var(--br-border, #e2e8f0)',
+                backgroundColor: 'var(--br-surface-subtle, #f8fafc)'
+              }}
             >
+              <Typography variant="h6" sx={{ mb: 1, color: 'var(--br-heading, #0f172a)' }}>
+                No upcoming runs in this window
+              </Typography>
+              <Typography variant="body2" sx={{ color: 'var(--br-muted, #64748b)' }}>
+                Subscribe to our weekly email or add the club calendar to stay updated on upcoming events.
+              </Typography>
+            </Box>
+          ) : (
+            <EventList>
               {filteredEvents.map((filteredEvent: CSVEvent, index) => {
                 const imageSrc = eventImageSrc(filteredEvent)
                 const lightboxSrc = eventImageLightboxSrc(filteredEvent)
                 const eventImageAlt = `Image for ${filteredEvent.subject}`
+                const isSpecial = filteredEvent['is-special-event'] === 'TRUE'
+                const isMembersOnly = filteredEvent['is-members-only-event'] === 'TRUE'
                 const openLightbox = () => {
                   if (lightboxSrc) {
                     setLightbox({ src: lightboxSrc, alt: eventImageAlt })
                   }
                 }
+
                 return (
-                  <EventRow
-                    key={index}
-                    className="media d-flex flex-row align-items-stretch flex-nowrap"
-                  >
-                    <div className="d-flex flex-shrink-0 align-self-center">
-                      <RunnerIconImg
-                        src="img/schedule/schedule-3.png"
-                        alt="Runner icon"
-                        loading="lazy"
-                      />
-                    </div>
-                    <EventDetailsColumn className="media-body flex-grow-1">
-                      <h5>{filteredEvent.moment.format('MMMM D h:mm a')}</h5>
-                      <h4
-                        className={
-                          filteredEvent['is-special-event'] === 'TRUE'
-                            ? 'special-event'
-                            : undefined
-                        }
-                      >
-                        {filteredEvent.moment.format('dddd')}{' '}
-                        {filteredEvent.subject}
-                      </h4>
-                      <p>What: {filteredEvent.what}</p>
-                      <p>Where: {filteredEvent.where}</p>
-                      {filteredEvent['google-map-id'] ||
-                      filteredEvent['facebook-event-id'] ? (
-                        <div className="d-flex flex-wrap">
+                  <EventCard key={index}>
+                    <DateBadge>
+                      <DateBadgeDow>{filteredEvent.moment.format('ddd')}</DateBadgeDow>
+                      <DateBadgeDay>{filteredEvent.moment.format('D')}</DateBadgeDay>
+                      <DateBadgeMonth>{filteredEvent.moment.format('MMM')}</DateBadgeMonth>
+                      <DateBadgeTime>{filteredEvent.moment.format('h:mm a')}</DateBadgeTime>
+                    </DateBadge>
+
+                    <EventDetailsColumn>
+                      {(isSpecial || isMembersOnly) && (
+                        <BadgeRow>
+                          {isSpecial && (
+                            <Chip
+                              icon={<StarOutlineIcon sx={{ fontSize: 16 }} />}
+                              label="Special Event"
+                              size="small"
+                              sx={{
+                                backgroundColor: '#fef2f2',
+                                color: '#b91c1c',
+                                border: '1px solid #fecaca',
+                                fontWeight: 600,
+                                '& .MuiChip-icon': { color: '#b91c1c' }
+                              }}
+                            />
+                          )}
+                          {isMembersOnly && (
+                            <Chip
+                              icon={<LockOutlinedIcon sx={{ fontSize: 15 }} />}
+                              label="Members Only"
+                              size="small"
+                              sx={{
+                                backgroundColor: 'var(--br-primary-soft, #eef2ff)',
+                                color: 'var(--br-primary-dark, #3730a3)',
+                                border: '1px solid rgba(79, 70, 229, 0.2)',
+                                fontWeight: 600,
+                                '& .MuiChip-icon': { color: 'var(--br-primary, #4f46e5)' }
+                              }}
+                            />
+                          )}
+                        </BadgeRow>
+                      )}
+
+                      <EventTitle>
+                        {filteredEvent.moment.format('dddd')} &middot; {filteredEvent.subject}
+                      </EventTitle>
+
+                      {filteredEvent.what && (
+                        <EventInfoLine>
+                          <DirectionsRunOutlinedIcon
+                            sx={{ fontSize: 18, color: 'var(--br-primary, #4f46e5)', mt: '2px', flexShrink: 0 }}
+                          />
+                          <span>{filteredEvent.what}</span>
+                        </EventInfoLine>
+                      )}
+
+                      {filteredEvent.where && (
+                        <EventInfoLine>
+                          <PlaceOutlinedIcon
+                            sx={{ fontSize: 18, color: 'var(--br-muted, #64748b)', mt: '2px', flexShrink: 0 }}
+                          />
+                          <span>{filteredEvent.where}</span>
+                        </EventInfoLine>
+                      )}
+
+                      {(filteredEvent['google-map-id'] || filteredEvent['facebook-event-id']) && (
+                        <ActionLinksRow>
                           {filteredEvent['google-map-id'] &&
                             getMapLink(filteredEvent['google-map-id'])}
                           {filteredEvent['facebook-event-id'] &&
-                            getFacebookEventLink(
-                              filteredEvent['facebook-event-id']
-                            )}
-                        </div>
-                      ) : (
-                        <span />
+                            getFacebookEventLink(filteredEvent['facebook-event-id'])}
+                        </ActionLinksRow>
                       )}
                     </EventDetailsColumn>
+
                     {imageSrc && lightboxSrc && (
                       <EventImageStripButton
                         type="button"
@@ -171,54 +285,58 @@ function EventSchedule() {
                         />
                       </EventImageStripButton>
                     )}
-                    <WeatherAside>
-                      <div className="text-center">
-                        {filteredEvent['is-members-only-event'] === 'TRUE' && (
-                          <MembersOnlyBadgeImg
-                            src="img/schedule/members-only-t.png"
-                            alt="Members only"
+
+                    {filteredEvent.weather && (
+                      <WeatherAside>
+                        <WeatherPill
+                          target="_blank"
+                          rel="noreferrer noopener"
+                          href={`https://openweathermap.org/city/${CITY_ID}`}
+                          aria-label={`Weather forecast: ${Math.round(filteredEvent.weather.temp)} degrees Fahrenheit, ${filteredEvent.weather.description}`}
+                        >
+                          <WeatherIconImg
+                            alt={filteredEvent.weather.description || 'weather icon'}
+                            src={`https://openweathermap.org/img/wn/${filteredEvent.weather.icon}.png`}
                           />
-                        )}
-                      </div>
-                      <div className="text-center">
-                        {filteredEvent.weather && (
-                          <a
-                            className="flex-d flex-row align-content-center"
-                            target="_blank"
-                            rel="noreferrer noopener"
-                            href={`https://openweathermap.org/city/${CITY_ID}`}
-                          >
-                            <img
-                              alt="weather icon"
-                              src={`https://openweathermap.org/img/wn/${filteredEvent.weather.icon}.png`}
-                            />
-                            <div className="text-muted">
-                              {filteredEvent.weather.description}
-                            </div>
-                            <div className="weather-temp">
+                          <WeatherMeta>
+                            <WeatherTempText>
                               {Math.round(filteredEvent.weather.temp)} °F
-                            </div>
-                          </a>
-                        )}
-                      </div>
-                    </WeatherAside>
-                  </EventRow>
+                            </WeatherTempText>
+                            <WeatherDescText>
+                              {filteredEvent.weather.description}
+                            </WeatherDescText>
+                          </WeatherMeta>
+                        </WeatherPill>
+                      </WeatherAside>
+                    )}
+                  </EventCard>
                 )
               })}
-            </div>
-          </div>
+            </EventList>
+          )}
         </div>
+
         {loadMoreClicked <= 2 && filteredEvents.length < events.length && (
-          <div className="d-flex justify-content-center bounce">
-            <IconButton
+          <Box sx={{ display: 'flex', justifyContent: 'center', mt: 3.5 }}>
+            <Button
+              variant="outlined"
+              color="primary"
+              endIcon={<ExpandMoreIcon />}
               onClick={() => {
                 setLoadMoreClicked(loadMoreClicked + 1)
                 setDaysAhead(daysAhead + 7)
               }}
+              sx={{
+                borderRadius: '9999px',
+                px: 3,
+                py: 1,
+                textTransform: 'none',
+                fontWeight: 600
+              }}
             >
-              <ExpendMoreIcon />
-            </IconButton>
-          </div>
+              Show more events
+            </Button>
+          </Box>
         )}
       </div>
     </section>
