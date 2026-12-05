@@ -1,6 +1,6 @@
 import {
   User,
-  updateEmail,
+  verifyBeforeUpdateEmail,
   reauthenticateWithCredential,
   AuthError,
   EmailAuthProvider
@@ -26,10 +26,6 @@ import * as PropTypes from 'prop-types'
 import { connect } from 'react-redux'
 import { Field, Form } from 'react-final-form'
 import { PASSWORD } from '../../fields'
-import {
-  ISendEmailVerification,
-  sendEmailVerification as sendEmailVerificationAction
-} from '../../reducers/currentUser'
 import { required, isEmail, composeValidators, minPasswordLength } from '../../utilities/formValidators'
 import { IRedisState } from '../../entities/User'
 
@@ -38,11 +34,10 @@ const EMAIL2 = 'email2'
 
 interface Props {
   firebaseUser: User
-  sendEmailVerification: ISendEmailVerification
   onClose: () => void
 }
 
-function ChangeEmailDialog({ firebaseUser, sendEmailVerification, onClose }: Props) {
+function ChangeEmailDialog({ firebaseUser, onClose }: Props) {
   const [errorMessage, setErrorMessage] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
@@ -78,9 +73,7 @@ function ChangeEmailDialog({ firebaseUser, sendEmailVerification, onClose }: Pro
       )
       await reauthenticateWithCredential(firebaseUser, credentials)
       try {
-        await updateEmail(firebaseUser, email1)
-        // todo: use same mechanism as in UpdateUserData
-        await sendEmailVerification()
+        await verifyBeforeUpdateEmail(firebaseUser, email1)
 
         setIsSuccess(true)
       } catch (error) {
@@ -118,8 +111,6 @@ function ChangeEmailDialog({ firebaseUser, sendEmailVerification, onClose }: Pro
     onClose()
   }
 
-  console.log('ChangeEmail render called')
-
   return (
     <Form
       onSubmit={handleSubmitFunc}
@@ -151,7 +142,7 @@ function ChangeEmailDialog({ firebaseUser, sendEmailVerification, onClose }: Pro
               )}
               {isSuccess ? (
                 <Alert severity="success" sx={{ mt: 1, borderRadius: '10px' }}>
-                  Email changed successfully.
+                  Verification email sent to your new address. Please click the link in that email to complete the change.
                 </Alert>
               ) : (
                 <div>
@@ -230,12 +221,7 @@ function ChangeEmailDialog({ firebaseUser, sendEmailVerification, onClose }: Pro
 
 ChangeEmailDialog.propTypes = {
   firebaseUser: PropTypes.object.isRequired,
-  onClose: PropTypes.func.isRequired,
-  sendEmailVerification: PropTypes.func.isRequired
-}
-
-const mapDispatchToProps = {
-  sendEmailVerification: sendEmailVerificationAction
+  onClose: PropTypes.func.isRequired
 }
 
 const mapStateToProps = ({ currentUser: { firebaseUser } }: IRedisState) => {
@@ -245,7 +231,6 @@ const mapStateToProps = ({ currentUser: { firebaseUser } }: IRedisState) => {
 }
 
 export default connect(
-  mapStateToProps,
-  mapDispatchToProps
+  mapStateToProps
 // @ts-ignore
 )(ChangeEmailDialog)
