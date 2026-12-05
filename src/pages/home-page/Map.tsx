@@ -1,7 +1,6 @@
 import React from 'react'
 import { APIProvider, Map as GoogleMap } from '@vis.gl/react-google-maps'
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined'
-import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 
 const MAP_CENTER = { lat: 37.5214784, lng: -122.26 }
 
@@ -48,15 +47,6 @@ function MapComponent() {
                   </a>
                 </h4>
                 <p>Send us your question anytime!</p>
-              </div>
-            </div>
-            <div className="contact_card_row">
-              <div className="contact_card_icon">
-                <PlaceOutlinedIcon fontSize="small" />
-              </div>
-              <div>
-                <h4>Belmont &amp; Mid-Peninsula, CA</h4>
-                <p>Weekly runs across local trails and roads</p>
               </div>
             </div>
           </div>
