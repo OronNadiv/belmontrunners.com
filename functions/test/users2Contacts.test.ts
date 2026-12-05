@@ -6,10 +6,8 @@ describe('Users2Contacts', () => {
   const expiredExpiry = dayjs().subtract(2, 'month').toISOString()
 
   const setup = (users: Array<{ id: string; data: Record<string, any> }>, existingContactsDoc?: any) => {
-    const mockContactsSet = jest.fn().mockResolvedValue(undefined)
-    const mockContactsGet = jest.fn().mockResolvedValue({
-      data: () => existingContactsDoc
-    })
+    const mockContactsSet = jest.fn()
+    const contactsDocRef = { id: 'items' }
     const mockUsersGet = jest.fn().mockResolvedValue({
       forEach: (cb: (doc: any) => void) => {
         users.forEach((u) => cb({ id: u.id, data: () => ({ ...u.data }) }))
@@ -20,7 +18,17 @@ describe('Users2Contacts', () => {
       firestore: jest.fn(() => ({
         doc: jest.fn((path: string) => {
           expect(path).toBe('subscribers/items')
-          return { get: mockContactsGet, set: mockContactsSet }
+          return contactsDocRef
+        }),
+        runTransaction: jest.fn(async (cb: (tx: any) => Promise<void>) => {
+          const tx = {
+            get: jest.fn(async (ref: any) => {
+              expect(ref).toBe(contactsDocRef)
+              return { data: () => existingContactsDoc }
+            }),
+            set: mockContactsSet
+          }
+          await cb(tx)
         }),
         collection: jest.fn((name: string) => {
           expect(name).toBe('users')
@@ -60,7 +68,7 @@ describe('Users2Contacts', () => {
 
     await Users2Contacts(mockAdmin)()
 
-    expect(mockContactsSet).toHaveBeenCalledWith({
+    expect(mockContactsSet).toHaveBeenCalledWith({ id: 'items' }, {
       values: [
         {
           uid: 'u1',
@@ -111,7 +119,7 @@ describe('Users2Contacts', () => {
 
     await Users2Contacts(mockAdmin)()
 
-    expect(mockContactsSet).toHaveBeenCalledWith({
+    expect(mockContactsSet).toHaveBeenCalledWith({ id: 'items' }, {
       values: [
         {
           email: '  subscriber@example.com ',
@@ -150,7 +158,7 @@ describe('Users2Contacts', () => {
 
     await Users2Contacts(mockAdmin)()
 
-    expect(mockContactsSet).toHaveBeenCalledWith({
+    expect(mockContactsSet).toHaveBeenCalledWith({ id: 'items' }, {
       values: [
         {
           uid: 'u1',
