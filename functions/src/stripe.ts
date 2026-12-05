@@ -80,10 +80,9 @@ const Stripe = (admin: App, config: StripeConfig) => {
   }
 
   const createCheckoutSession = async (data: CreateCheckoutSessionParams, context?: https.CallableContext) => {
-    info('createCheckoutSession() called.', 'data:', data)
-
     const uid = assertAuth(context)
-    const { description, returnUrl, customerEmail } = data
+    info('createCheckoutSession() called.', { uid })
+    const { returnUrl } = data
 
     const userDataRef = firestore.doc(`users/${uid}`)
     const userDoc = await userDataRef.get()
@@ -109,6 +108,10 @@ const Stripe = (admin: App, config: StripeConfig) => {
     const validatedReturnUrl = validateReturnUrl(returnUrl)
     const stripe = getStripeInstance()
 
+    const tokenEmail = typeof context?.auth?.token?.email === 'string' ? context.auth.token.email : undefined
+    const serverEmail = (userDataJS.email || tokenEmail || '').trim() || undefined
+    const serverDescription = 'Annual membership for Belmont Runners'
+
     try {
       // Using 'as any' because stripe SDK v8 types don't include embedded checkout fields,
       // but the Stripe API supports them at runtime
@@ -120,36 +123,37 @@ const Stripe = (admin: App, config: StripeConfig) => {
             currency: 'usd',
             product_data: {
               name: 'Belmont Runners Annual Membership',
-              description: description || 'Annual membership for Belmont Runners',
+              description: serverDescription,
             },
             unit_amount: amount,
           },
           quantity: 1,
         }],
-        customer_email: customerEmail,
+        ...(serverEmail ? { customer_email: serverEmail } : {}),
         metadata: { uid },
         return_url: validatedReturnUrl,
       } as any)
       info('checkout session created.', { id: session.id })
       return { clientSecret: (session as any).client_secret }
-    } catch (err) {
-      warn('checkout session create error.', { err })
+    } catch (err: unknown) {
+      const e = err as { type?: string; code?: string; statusCode?: number } | null
+      warn('checkout session create error.', { type: e?.type, code: e?.code, statusCode: e?.statusCode })
       throw new https.HttpsError('invalid-argument', 'Unable to create checkout session.')
     }
   }
 
   const confirmCheckoutSession = async (data: ConfirmCheckoutSessionParams, context?: https.CallableContext) => {
-    info('confirmCheckoutSession() called.', 'data:', data)
-
     const uid = assertAuth(context)
     const { sessionId } = data
+    info('confirmCheckoutSession() called.', { uid, sessionId })
     const stripe = getStripeInstance()
 
     let session
     try {
       session = await stripe.checkout.sessions.retrieve(sessionId)
-    } catch (err) {
-      warn('checkout session retrieve error.', { err })
+    } catch (err: unknown) {
+      const e = err as { type?: string; code?: string; statusCode?: number } | null
+      warn('checkout session retrieve error.', { type: e?.type, code: e?.code, statusCode: e?.statusCode })
       throw new https.HttpsError('not-found', 'Payment session not found.')
     }
 
