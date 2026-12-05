@@ -10,42 +10,58 @@ describe('GetMembers', () => {
   const activeExpiry = dayjs().add(4, 'month').toISOString()
   const expiredExpiry = dayjs().subtract(1, 'month').toISOString()
 
-  const makeAdmin = (users: Array<Record<string, any>>) =>
-    ({
+  const makeAdmin = (users: Array<Record<string, any>>) => {
+    const mockCollectionGet = jest.fn().mockResolvedValue({
+      forEach: (cb: (doc: any) => void) => {
+        users.forEach((u) => cb({ data: () => ({ ...u }) }))
+      }
+    })
+    const mockAdmin: any = {
       firestore: jest.fn(() => ({
         collection: jest.fn((name: string) => {
           expect(name).toBe('users')
           return {
-            get: jest.fn().mockResolvedValue({
-              forEach: (cb: (doc: any) => void) => {
-                users.forEach((u) => cb({ data: () => ({ ...u }) }))
-              }
-            })
+            doc: jest.fn((uid: string) => ({
+              get: jest.fn().mockResolvedValue({
+                data: () => {
+                  const found = users.find((u) => u.uid === uid)
+                  return found ? { ...found } : undefined
+                }
+              })
+            })),
+            get: mockCollectionGet
           }
         })
       }))
-    }) as any
+    }
+    return { mockAdmin, mockCollectionGet }
+  }
 
   it('rejects unauthenticated callers', async () => {
-    const getMembers = GetMembers(makeAdmin([]))
+    const { mockAdmin, mockCollectionGet } = makeAdmin([])
+    const getMembers = GetMembers(mockAdmin)
     await expect(getMembers({})).rejects.toMatchObject({ code: 'unauthenticated' })
     await expect(getMembers({}, {} as any)).rejects.toMatchObject({ code: 'unauthenticated' })
+    expect(mockCollectionGet).not.toHaveBeenCalled()
   })
 
-  it('rejects callers who are not active members or not found', async () => {
-    const getMembers = GetMembers(
-      makeAdmin([
-        { uid: 'expired-user', displayName: 'Expired', membershipExpiresAt: expiredExpiry }
-      ])
-    )
+  it('rejects callers who are not active members or not found without scanning users or logging rawToken', async () => {
+    const warnSpy = jest.spyOn(console, 'warn')
+    const { mockAdmin, mockCollectionGet } = makeAdmin([
+      { uid: 'expired-user', displayName: 'Expired', membershipExpiresAt: expiredExpiry }
+    ])
+    const getMembers = GetMembers(mockAdmin)
 
     await expect(
-      getMembers({}, { auth: { uid: 'expired-user' } } as any)
+      getMembers({}, { auth: { uid: 'expired-user', rawToken: 'secret-jwt' } } as any)
     ).rejects.toMatchObject({ code: 'permission-denied' })
 
     await expect(
-      getMembers({}, { auth: { uid: 'missing-user' } } as any)
+      getMembers({}, { auth: { uid: 'missing-user', rawToken: 'secret-jwt' } } as any)
     ).rejects.toMatchObject({ code: 'permission-denied' })
+
+    expect(mockCollectionGet).not.toHaveBeenCalled()
+    expect(JSON.stringify(warnSpy.mock.calls)).not.toContain('secret-jwt')
   })
 
   it('returns caller unfiltered and filters other active members according to default + custom visibility', async () => {
@@ -90,7 +106,8 @@ describe('GetMembers', () => {
       membershipExpiresAt: activeExpiry
     }
 
-    const getMembers = GetMembers(makeAdmin([caller, otherDefault, otherCustom, nonMember, missingUid]))
+    const { mockAdmin } = makeAdmin([caller, otherDefault, otherCustom, nonMember, missingUid])
+    const getMembers = GetMembers(mockAdmin)
     const result = await getMembers({}, { auth: { uid: 'caller' } } as any)
 
     expect(result).toEqual([
