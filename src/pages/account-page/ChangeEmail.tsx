@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import * as PropTypes from 'prop-types'
 import { connect } from 'react-redux'
 import { sendEmailVerification as sendEmailVerificationAction } from '../../reducers/currentUser'
-import { Button, Card, CardContent, Typography } from '@mui/material'
+import { Box, Button, Card, CardContent, Chip, Typography } from '@mui/material'
 import ChangeEmailDialog from './ChangeEmailDialog'
 import { IRedisState } from '../../entities/User'
 import { User } from 'firebase/auth'
@@ -18,7 +18,6 @@ function ChangeEmail({ sendEmailVerification, firebaseUser, isSubmitting }: Prop
   const [emailVerificationSent, setEmailVerificationSent] = useState(false)
 
   const sendVerificationEmail = async () => {
-    // todo wait for confimation the way we do with updateUserData
     sendEmailVerification()
     setEmailVerificationSent(true)
   }
@@ -26,52 +25,72 @@ function ChangeEmail({ sendEmailVerification, firebaseUser, isSubmitting }: Prop
   return (
     firebaseUser && (
       <>
-        <Card className="d-flex flex-row align-content-center my-4">
-          <div className="mr-auto">
-            <CardContent>
-              <Typography component="h6" variant="h6">
-                Email Address
+        <Card
+          variant="outlined"
+          sx={{
+            my: 2,
+            borderRadius: '14px',
+            borderColor: 'var(--br-border, #e2e8f0)'
+          }}
+        >
+          <CardContent
+            sx={{
+              display: 'flex',
+              flexDirection: { xs: 'column', sm: 'row' },
+              alignItems: { xs: 'flex-start', sm: 'center' },
+              justifyContent: 'space-between',
+              gap: 2,
+              p: 3,
+              '&:last-child': { pb: 3 }
+            }}
+          >
+            <Box>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
+                <Typography component="h2" variant="h6" sx={{ fontWeight: 700 }}>
+                  Email Address
+                </Typography>
+                <Chip
+                  label={firebaseUser.emailVerified === false ? 'Not verified' : 'Verified'}
+                  size="small"
+                  color={firebaseUser.emailVerified === false ? 'warning' : 'success'}
+                  variant="outlined"
+                />
+              </Box>
+              <Typography variant="body2" color="text.secondary">
+                {firebaseUser.email}
               </Typography>
-              <Typography color="textSecondary">
-                {firebaseUser.email} (
-                {firebaseUser.emailVerified === false ? (
-                  <span className="text-danger text-center">not verified</span>
-                ) : (
-                  <span className="text-success text-center">verified</span>
-                )}
-                )
-                <br />
-                <small>
-                  {!firebaseUser.emailVerified && !emailVerificationSent && (
-                    <span>
-                        Click{' '}
-                      <span
-                        onClick={() => sendVerificationEmail()}
-                        className="text-primary"
-                      >
-                          here
-                        </span>{' '}
-                      to send me a verification email
-                      </span>
-                  )}
-                  {!firebaseUser.emailVerified && emailVerificationSent && (
-                    <span className="text-success text-center">Sent</span>
-                  )}
-                </small>
-              </Typography>
-            </CardContent>
-          </div>
-          <span className="px-3 d-flex">
+              {!firebaseUser.emailVerified && !emailVerificationSent && (
+                <Typography variant="caption" sx={{ display: 'block', mt: 0.75 }}>
+                  Click{' '}
+                  <span
+                    onClick={() => sendVerificationEmail()}
+                    style={{
+                      color: 'var(--br-primary, #4f46e5)',
+                      fontWeight: 600,
+                      cursor: 'pointer'
+                    }}
+                  >
+                    here
+                  </span>{' '}
+                  to send a verification email
+                </Typography>
+              )}
+              {!firebaseUser.emailVerified && emailVerificationSent && (
+                <Typography variant="caption" color="success.main" sx={{ display: 'block', mt: 0.75 }}>
+                  Verification email sent
+                </Typography>
+              )}
+            </Box>
             <Button
-              variant="contained"
+              variant="outlined"
               color="primary"
-              className="align-self-center"
               onClick={() => setShowChangeEmailDialog(true)}
               disabled={isSubmitting}
+              sx={{ borderRadius: '10px', flexShrink: 0, textTransform: 'none', fontWeight: 600 }}
             >
               Change Email
             </Button>
-          </span>
+          </CardContent>
         </Card>
 
         {showChangeEmailDialog && (

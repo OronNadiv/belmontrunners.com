@@ -5,6 +5,7 @@ import {
   updateProfile
 } from 'firebase/auth'
 import React, { useEffect, useState } from 'react'
+import { Alert, Box, Typography } from '@mui/material'
 import { TextField } from '../../components/FinalFormMuiAdapters'
 import {
   EMAIL_ALREADY_IN_USE,
@@ -107,62 +108,60 @@ function SignUpStepAuth({ onNextClicked, isLast }: Props) {
   }
 
   return (
-    <div style={{ maxWidth: 400 }}>
+    <Box sx={{ mt: 2 }}>
       {errorMessage && (
-        <div className="mt-2 text-danger text-center">{errorMessage}</div>
+        <Alert severity="error" sx={{ mb: 2, borderRadius: '10px' }}>
+          {errorMessage}
+        </Alert>
       )}
 
       <Form
         onSubmit={handleSignUpWithEmail}
         // @ts-ignore
         render={({ handleSubmit, form }) => (
-          <form
-            onSubmit={handleSubmit}
-            method="POST"
-            className="container-fluid"
-          >
-            <div className="row">
-              <Field
-                style={{ minHeight: 68 }}
-                label="Your email"
-                type="email"
-                fullWidth
-                margin="normal"
-                name={EMAIL}
-                component={TextField}
-                validate={composeValidators(required, isEmail)}
-              />
-            </div>
+          <form onSubmit={handleSubmit} method="POST">
+            <Field
+              style={{ minHeight: 68 }}
+              label="Your email"
+              type="email"
+              fullWidth
+              margin="normal"
+              name={EMAIL}
+              component={TextField}
+              validate={composeValidators(required, isEmail)}
+            />
 
-            <div className="row">
-              <Field
-                style={{ minHeight: 68 }}
-                label="Your full name"
-                margin="normal"
-                fullWidth
-                name={DISPLAY_NAME}
-                component={TextField}
-                validate={required}
-              />
-            </div>
+            <Field
+              style={{ minHeight: 68 }}
+              label="Your full name"
+              margin="normal"
+              fullWidth
+              name={DISPLAY_NAME}
+              component={TextField}
+              validate={required}
+            />
 
-            <div className="row">
-              <Field
-                style={{ minHeight: 68 }}
-                label="Your password"
-                type="password"
-                margin="normal"
-                fullWidth
-                name={PASSWORD}
-                component={TextField}
-                validate={composeValidators(required, minNewPasswordLength)}
-              />
-            </div>
+            <Field
+              style={{ minHeight: 68 }}
+              label="Your password"
+              type="password"
+              margin="normal"
+              fullWidth
+              name={PASSWORD}
+              component={TextField}
+              validate={composeValidators(required, minNewPasswordLength)}
+            />
 
-            {
-              // todo: add 'confirm password' field
-            }
-            <div className="mt-2 mb-2 text-center">
+            <Typography
+              variant="body2"
+              sx={{
+                mt: 2,
+                textAlign: 'center',
+                fontSize: '0.82rem',
+                lineHeight: 1.6,
+                color: 'var(--br-muted, #64748b)'
+              }}
+            >
               By clicking “NEXT”, you agree to our{' '}
               <a href={TOS} target="_blank" rel="noopener noreferrer">
                 terms of service
@@ -180,7 +179,7 @@ function SignUpStepAuth({ onNextClicked, isLast }: Props) {
                 release of liability
               </a>
               . We’ll occasionally send you account related emails.
-            </div>
+            </Typography>
             <SignUpStepperButton
               handlePrimaryClicked={() => form.submit()}
               primaryText={isLast ? 'Create Account' : 'Next'}
@@ -190,7 +189,7 @@ function SignUpStepAuth({ onNextClicked, isLast }: Props) {
           </form>
         )}
       />
-    </div>
+    </Box>
   )
 }
 

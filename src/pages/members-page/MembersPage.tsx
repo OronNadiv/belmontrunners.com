@@ -5,10 +5,12 @@ import * as PropTypes from 'prop-types'
 import { connect } from 'react-redux'
 import {
   Avatar,
+  Box,
   Chip,
   CircularProgress,
   Paper,
-  Snackbar
+  Snackbar,
+  Typography
 } from '@mui/material'
 import DirectionsRun from '@mui/icons-material/DirectionsRun'
 import FuzzySearch from 'fuzzy-search'
@@ -46,9 +48,8 @@ function MembersPage({
     if (!firebaseUser) {
       return
     }
-    ; (async function () {
+    ;(async function () {
       try {
-        // return setUsers(require('./members.json'))
         const getMembers = httpsCallable(functions, 'getMembers')
         const resp: { data: IUser[] } = await getMembers() as { data: IUser[] }
         const data: IUser[] = sortBy(resp.data, (user: IUser) => {
@@ -102,7 +103,7 @@ function MembersPage({
 
   const [search, setSearch] = useState('')
 
-  const handleChipSelected = (user: IUser) => {
+  const handleCardSelected = (user: IUser) => {
     navigate(`${MEMBERS}/${user.uid}`)
   }
 
@@ -113,16 +114,12 @@ function MembersPage({
   const applyFilter = useCallback(() => {
     let tmpUsers = users || []
 
-    console.log("search:", search, !!search)
-    console.log("users size:", users.length)
-
-    if (!!search) {
+    if (search) {
       const searcher = new FuzzySearch(users, [DISPLAY_NAME], {
         caseSensitive: false
       })
       tmpUsers = searcher.search(search)
     }
-    console.log("tmpUsers size:", tmpUsers.length)
     setFilteredUsers(fromJS(tmpUsers))
   }, [users, search])
 
@@ -130,46 +127,101 @@ function MembersPage({
     applyFilter()
   }, [applyFilter])
 
-  const getChips = () => {
-    return filteredUsers.map((item: any) => {
-      const user: IUser = item.toJS()
-      const label = user.displayName
-
-      function getColor() {
-        if (user.uid === firebaseUser.uid) {
-          return 'primary'
-        }
-        return 'default'
-      }
-
-      if (user.uid === firebaseUser.uid) {
-        user.photoURL = userDataJS.photoURL
-      }
-
-      const avatarUrl = getAvatar(user)
+  const renderMemberCards = () => {
+    if (filteredUsers.size === 0) {
       return (
-        <Chip
-          className="my-1 mx-1"
-          avatar={
-            <Avatar sx={{ width: 32, height: 32 }} src={avatarUrl}>
-              {!avatarUrl && <DirectionsRun />}
-            </Avatar>
-          }
-          onClick={() => handleChipSelected(user)}
-          key={user.uid}
-          label={label}
-          color={getColor()}
-        />
+        <Box
+          sx={{
+            gridColumn: '1 / -1',
+            textAlign: 'center',
+            py: 5,
+            color: 'var(--br-muted, #64748b)'
+          }}
+        >
+          No members match &ldquo;{search}&rdquo;.
+        </Box>
+      )
+    }
+
+    return filteredUsers.map((item: any) => {
+      const memberUser: IUser = item.toJS()
+      const isSelf = memberUser.uid === firebaseUser.uid
+      const resolvedPhotoURL = isSelf ? userDataJS.photoURL : memberUser.photoURL
+      const avatarUrl = getAvatar({ ...memberUser, photoURL: resolvedPhotoURL })
+
+      return (
+        <Paper
+          key={memberUser.uid}
+          component="button"
+          type="button"
+          elevation={0}
+          onClick={() => handleCardSelected(memberUser)}
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1.5,
+            p: 1.5,
+            textAlign: 'left',
+            cursor: 'pointer',
+            borderRadius: '14px',
+            border: isSelf
+              ? '1.5px solid var(--br-primary, #4f46e5)'
+              : '1px solid var(--br-border, #e2e8f0)',
+            backgroundColor: isSelf
+              ? 'var(--br-primary-soft, #eef2ff)'
+              : 'var(--br-surface, #ffffff)',
+            transition: 'border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease',
+            '&:hover': {
+              borderColor: 'var(--br-primary, #4f46e5)',
+              boxShadow: '0 8px 20px -10px rgba(79, 70, 229, 0.28)',
+              transform: 'translateY(-1px)'
+            }
+          }}
+        >
+          <Avatar
+            sx={{
+              width: 42,
+              height: 42,
+              backgroundColor: 'var(--br-primary, #4f46e5)',
+              flexShrink: 0
+            }}
+            src={avatarUrl}
+          >
+            {!avatarUrl && <DirectionsRun fontSize="small" />}
+          </Avatar>
+          <Box sx={{ minWidth: 0, flex: 1 }}>
+            <Typography
+              sx={{
+                fontWeight: 600,
+                fontSize: '0.94rem',
+                color: 'var(--br-heading, #0f172a)',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis'
+              }}
+            >
+              {memberUser.displayName}
+            </Typography>
+            {isSelf && (
+              <Typography
+                variant="caption"
+                sx={{ color: 'var(--br-primary, #4f46e5)', fontWeight: 600 }}
+              >
+                You
+              </Typography>
+            )}
+          </Box>
+        </Paper>
       )
     })
   }
 
   if (!firebaseUser) {
-    // todo: show loading
     return <></>
   }
+
   return (
-    <>
+    <Box sx={{ maxWidth: 1080, mx: 'auto', px: { xs: 2, sm: 3 }, py: { xs: 4, sm: 5 } }}>
       {showError && (
         <Snackbar
           open
@@ -185,13 +237,75 @@ function MembersPage({
           onClose={handleDrawerClosed}
         />
       )}
-      <SearchBox onChange={setSearch} />
-      <Paper className="px-2 py-3">
-        <div className="d-flex justify-content-between flex-wrap">
-          {isLoading ? <CircularProgress className="mx-auto" /> : getChips()}
-        </div>
+
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 1.5,
+          mb: 1
+        }}
+      >
+        <Box>
+          <Typography
+            component="h1"
+            variant="h4"
+            sx={{
+              fontFamily: "var(--br-font-display, 'Plus Jakarta Sans', 'Inter', sans-serif)",
+              fontWeight: 700,
+              color: 'var(--br-heading, #0f172a)',
+              letterSpacing: '-0.02em'
+            }}
+          >
+            Club Members
+          </Typography>
+          <Typography variant="body2" sx={{ color: 'var(--br-muted, #64748b)', mt: 0.5 }}>
+            Select a member to view contact details they have shared with the club
+          </Typography>
+        </Box>
+        {!isLoading && (
+          <Chip
+            label={`${users.length} ${users.length === 1 ? 'member' : 'members'}`}
+            size="small"
+            sx={{
+              backgroundColor: 'var(--br-primary-soft, #eef2ff)',
+              color: 'var(--br-primary-dark, #3730a3)',
+              fontWeight: 600
+            }}
+          />
+        )}
+      </Box>
+
+      <SearchBox onChange={setSearch} placeholder="Search members by name..." />
+
+      <Paper
+        elevation={0}
+        sx={{
+          p: { xs: 2, sm: 3 },
+          borderRadius: '16px',
+          border: '1px solid var(--br-border, #e2e8f0)',
+          backgroundColor: 'var(--br-surface-subtle, #f8fafc)'
+        }}
+      >
+        {isLoading ? (
+          <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
+            <CircularProgress />
+          </Box>
+        ) : (
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))',
+              gap: 1.5
+            }}
+          >
+            {renderMemberCards()}
+          </Box>
+        )}
       </Paper>
-    </>
+    </Box>
   )
 }
 

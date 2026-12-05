@@ -26,6 +26,8 @@ import {
 } from '@mui/icons-material'
 import {
   Avatar,
+  Box,
+  Divider,
   IconButton,
   ListItemIcon,
   ListItemText,
@@ -34,6 +36,7 @@ import {
   Snackbar,
   SnackbarContent,
   SwipeableDrawer,
+  Typography,
   useMediaQuery
 } from '@mui/material'
 import { useTheme } from '@mui/material/styles'
@@ -134,24 +137,36 @@ function UserProfile({ onClose, user, userData, updateUserData, firebaseUser }: 
     }
 
     return (
-      <div className="mt-4" style={{ order: value ? 1 : 10000 }}>
-        <div className="d-flex align-items-top">
+      <Box
+        sx={{
+          mt: 2.5,
+          p: 1.75,
+          borderRadius: '12px',
+          border: '1px solid var(--br-border, #e2e8f0)',
+          backgroundColor: 'var(--br-surface-subtle, #f8fafc)',
+          order: value ? 1 : 10000
+        }}
+      >
+        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
           {icon}
-          {/*<div className='mr-1 text-secondary' style={{ width: 90 }}>{label}:</div>*/}
-          <div>{value || 'Not sharing'}</div>
-        </div>
+          <Box sx={{ fontSize: '0.94rem', color: value ? 'var(--br-heading, #0f172a)' : 'var(--br-muted, #64748b)', wordBreak: 'break-word' }}>
+            {value || 'Not sharing'}
+          </Box>
+        </Box>
         {firebaseUser.uid === user.uid && (
-          <div className="mt-2">
-            <small onClick={handleOpen} ref={handleRef}>
+          <Box sx={{ mt: 1, pl: 3.5 }}>
+            <small onClick={handleOpen} ref={handleRef} style={{ cursor: 'pointer' }}>
               <span className="text-muted">Visible to: </span>
-              {currVisibility === ONLY_ME && 'Only me'}
-              {currVisibility === MEMBERS && 'Club members'}
-              <span className="text-primary" style={{ cursor: 'pointer' }}>
+              <span style={{ fontWeight: 600 }}>
+                {currVisibility === ONLY_ME && 'Only me'}
+                {currVisibility === MEMBERS && 'Club members'}
+              </span>
+              <span style={{ color: 'var(--br-primary, #4f46e5)', fontWeight: 600 }}>
                 {' '}
                 (change)
               </span>
             </small>
-          </div>
+          </Box>
         )}
         <Menu
           id="customized-menu"
@@ -183,7 +198,7 @@ function UserProfile({ onClose, user, userData, updateUserData, firebaseUser }: 
             <ListItemText primary="Club members" />
           </MenuItem>
         </Menu>
-      </div>
+      </Box>
     )
   }
 
@@ -245,9 +260,8 @@ function UserProfile({ onClose, user, userData, updateUserData, firebaseUser }: 
         </Snackbar>
       )}
 
-      <div className="clearfix">
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end', p: 1.5 }}>
         <IconButton
-          className="float-left"
           key="close"
           aria-label="Close"
           color="inherit"
@@ -255,13 +269,14 @@ function UserProfile({ onClose, user, userData, updateUserData, firebaseUser }: 
         >
           <CloseIcon />
         </IconButton>
-      </div>
-      <div className="mx-5" style={{ fontSize: 18 }}>
-        <div className="d-flex flex-column align-items-center">
+      </Box>
+      <Box sx={{ px: 3.5, pb: 4 }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
           <Avatar sx={{
             width: AVATAR_WIDTH,
             height: AVATAR_HEIGHT,
-            backgroundColor: theme.palette.primary.main
+            backgroundColor: theme.palette.primary.main,
+            boxShadow: '0 8px 24px -8px rgba(79, 70, 229, 0.35)'
           }} src={avatarUrl || undefined}>
             {
               !avatarUrl &&
@@ -269,49 +284,54 @@ function UserProfile({ onClose, user, userData, updateUserData, firebaseUser }: 
               initials(user[DISPLAY_NAME])
             }
           </Avatar>
-          <div className="mt-3">{user[DISPLAY_NAME]}</div>
+          <Typography
+            variant="h6"
+            sx={{ mt: 2, fontWeight: 700, color: 'var(--br-heading, #0f172a)' }}
+          >
+            {user[DISPLAY_NAME]}
+          </Typography>
           {firebaseUser.uid === user.uid && !connectedToFacebook && (
-            <div className="mt-2">
+            <Box sx={{ mt: 1 }}>
               <small>
                 <span className="text-muted font-weight-bold">
                   Missing photo?{' '}
                 </span>
                 <span
-                  className="text-primary"
-                  style={{ cursor: 'pointer' }}
+                  style={{ cursor: 'pointer', color: 'var(--br-primary, #4f46e5)', fontWeight: 600 }}
                   onClick={handleLinkToFacebook}
                 >
                   Link to Facebook
                 </span>
               </small>
-            </div>
+            </Box>
           )}
-        </div>
-        <div className="d-flex flex-column align-items-center my-4">
+        </Box>
+        <Divider sx={{ my: 3 }} />
+        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
           {getKeyVal(
             'Email',
-            <EmailIcon className="mr-2" style={{ fill: '#D2D6DB' }} />,
+            <EmailIcon fontSize="small" sx={{ color: 'var(--br-primary, #4f46e5)', mt: '2px' }} />,
             visibility[EMAIL] || defaultVisibility[EMAIL],
             (val: VisibilityEnum) => handleVisibilityChanged([EMAIL])(val),
-            user.email // getEmail(),
+            user.email
           )}
           {getKeyVal(
             'Phone',
-            <SmartPhoneIcon className="mr-2" style={{ fill: '#D2D6DB' }} />,
+            <SmartPhoneIcon fontSize="small" sx={{ color: 'var(--br-primary, #4f46e5)', mt: '2px' }} />,
             visibility[PHONE] || defaultVisibility[PHONE],
             (val: VisibilityEnum) => handleVisibilityChanged([PHONE])(val),
             getPhone()
           )}
           {getKeyVal(
             'Address',
-            <HomeIcon className="mr-2" style={{ fill: '#D2D6DB' }} />,
+            <HomeIcon fontSize="small" sx={{ color: 'var(--br-primary, #4f46e5)', mt: '2px' }} />,
             visibility.address1 || defaultVisibility.address1,
             (val: VisibilityEnum) =>
               handleVisibilityChanged([ADDRESS1, ADDRESS2, CITY, STATE, ZIP])(val),
             getAddress()
           )}
-        </div>
-      </div>
+        </Box>
+      </Box>
     </SwipeableDrawer>
   )
 }

@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import * as PropTypes from 'prop-types'
 import { connect } from 'react-redux'
-import { Button, Card, CardContent, Typography } from '@mui/material'
+import { Box, Button, Card, CardContent, Typography } from '@mui/material'
 import ChangePasswordDialog from './ChangePasswordDialog'
 import { IRedisState } from '../../entities/User'
 import { User } from 'firebase/auth'
@@ -11,7 +11,7 @@ interface Props {
   isSubmitting: boolean
 }
 
-function ChangeEmail({ firebaseUser, isSubmitting }: Props) {
+function ChangePassword({ firebaseUser, isSubmitting }: Props) {
   const [showChangePasswordDialog, setShowChangePasswordDialog] = useState(
     false
   )
@@ -19,28 +19,43 @@ function ChangeEmail({ firebaseUser, isSubmitting }: Props) {
   return (
     firebaseUser && (
       <>
-        <Card className="d-flex flex-row align-content-center my-4">
-          <div className="mr-auto">
-            <CardContent>
-              <Typography component="h6" variant="h6">
+        <Card
+          variant="outlined"
+          sx={{
+            my: 2,
+            borderRadius: '14px',
+            borderColor: 'var(--br-border, #e2e8f0)'
+          }}
+        >
+          <CardContent
+            sx={{
+              display: 'flex',
+              flexDirection: { xs: 'column', sm: 'row' },
+              alignItems: { xs: 'flex-start', sm: 'center' },
+              justifyContent: 'space-between',
+              gap: 2,
+              p: 3,
+              '&:last-child': { pb: 3 }
+            }}
+          >
+            <Box>
+              <Typography component="h2" variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
                 Password
               </Typography>
-              <Typography color="textSecondary">
-                Change your password
+              <Typography variant="body2" color="text.secondary">
+                Update the password used to sign in to your account
               </Typography>
-            </CardContent>
-          </div>
-          <span className="px-3 d-flex">
+            </Box>
             <Button
-              variant="contained"
+              variant="outlined"
               color="primary"
-              className="align-self-center"
               onClick={() => setShowChangePasswordDialog(true)}
               disabled={isSubmitting}
+              sx={{ borderRadius: '10px', flexShrink: 0, textTransform: 'none', fontWeight: 600 }}
             >
               Change Password
             </Button>
-          </span>
+          </CardContent>
         </Card>
         {showChangePasswordDialog && (
           <ChangePasswordDialog
@@ -53,7 +68,7 @@ function ChangeEmail({ firebaseUser, isSubmitting }: Props) {
   )
 }
 
-ChangeEmail.propTypes = {
+ChangePassword.propTypes = {
   firebaseUser: PropTypes.object.isRequired,
   onSubmitting: PropTypes.func.isRequired,
   isSubmitting: PropTypes.bool.isRequired
@@ -66,4 +81,4 @@ const mapStateToProps = ({ currentUser: { firebaseUser } }: IRedisState) => {
 }
 
 // @ts-ignore
-export default connect(mapStateToProps)(ChangeEmail)
+export default connect(mapStateToProps)(ChangePassword)

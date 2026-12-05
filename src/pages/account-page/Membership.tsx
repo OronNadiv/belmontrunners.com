@@ -1,7 +1,8 @@
 import React from 'react'
 import * as PropTypes from 'prop-types'
 import { connect } from 'react-redux'
-import { Card, CardContent, Typography } from '@mui/material'
+import { Map as IMap } from 'immutable'
+import { Box, Button, Card, CardContent, Chip, Typography } from '@mui/material'
 import { IRedisState, IUser } from '../../entities/User'
 import calc from '../../utilities/membershipUtils'
 import { compose } from 'underscore'
@@ -19,58 +20,104 @@ function Membership({ userData }: Props) {
   const userDataJS: IUser = userData.toJS()
   const membershipStatus = calc(userDataJS)
 
+  const getStatusChip = () => {
+    if (membershipStatus.isAMember && !membershipStatus.isMembershipExpiresSoon) {
+      return <Chip label="Active" size="small" color="success" variant="outlined" />
+    }
+    if (membershipStatus.isAMember && membershipStatus.isMembershipExpiresSoon) {
+      return <Chip label="Expiring Soon" size="small" color="warning" variant="outlined" />
+    }
+    if (membershipStatus.isMembershipExpired) {
+      return <Chip label="Expired" size="small" color="error" variant="outlined" />
+    }
+    return <Chip label="Not a Member" size="small" variant="outlined" />
+  }
+
   const getMembershipStatusMessage = () => {
     if (membershipStatus.isAMember) {
-      if (membershipStatus.isMembershipExpiresSoon) { // isAMember && isMembershipExpiresSoon
+      if (membershipStatus.isMembershipExpiresSoon) {
         return (
-            <>
-              Your membership expires on <span
-                className="text-danger">{dayjs(userDataJS.membershipExpiresAt).format('LL')}</span>.<br/>
-              Click <Link
-                to={{pathname: JOIN}}>here</Link> to renew your membership.
-            </>
-        )
-      } else { // isAMember && !isMembershipExpiresSoon
-        return (
-            <>
-              Your membership expires on <span
-                className="text-success">{dayjs(userDataJS.membershipExpiresAt).format('LL')}.</span>
-            </>
+          <>
+            Your membership expires on{' '}
+            <span className="text-danger font-weight-bold">
+              {dayjs(userDataJS.membershipExpiresAt).format('LL')}
+            </span>
+            .
+          </>
         )
       }
+      return (
+        <>
+          Your membership expires on{' '}
+          <span className="text-success font-weight-bold">
+            {dayjs(userDataJS.membershipExpiresAt).format('LL')}
+          </span>
+          .
+        </>
+      )
     } else if (membershipStatus.isMembershipExpired) {
       return (
-          <>
-            Your membership expired on <span
-              className="text-danger">{dayjs(userDataJS.membershipExpiresAt).format('LL')}</span>.<br/>
-            Click <Link
-              to={{pathname: JOIN}}>here</Link> to renew your membership.
-          </>
-      )
-    } else { // was never a member
-      return (
-          <>
-            You are not a member. Click <Link
-              to={{pathname: JOIN}}>here</Link> to join.
-          </>
+        <>
+          Your membership expired on{' '}
+          <span className="text-danger font-weight-bold">
+            {dayjs(userDataJS.membershipExpiresAt).format('LL')}
+          </span>
+          .
+        </>
       )
     }
+    return 'You are not currently a Belmont Runners member.'
   }
+
+  const showJoinOrRenew =
+    !membershipStatus.isAMember || membershipStatus.isMembershipExpiresSoon
+
   return (
-      <Card className="d-flex flex-row align-content-center my-4">
-        <div className="mr-auto">
-          <CardContent>
-            <Typography component="h6" variant="h6">
+    <Card
+      variant="outlined"
+      sx={{
+        my: 2,
+        borderRadius: '14px',
+        borderColor: 'var(--br-border, #e2e8f0)'
+      }}
+    >
+      <CardContent
+        sx={{
+          display: 'flex',
+          flexDirection: { xs: 'column', sm: 'row' },
+          alignItems: { xs: 'flex-start', sm: 'center' },
+          justifyContent: 'space-between',
+          gap: 2,
+          p: 3,
+          '&:last-child': { pb: 3 }
+        }}
+      >
+        <Box>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
+            <Typography component="h2" variant="h6" sx={{ fontWeight: 700 }}>
               Membership
             </Typography>
-            <Typography color="textSecondary">
-              {
-                getMembershipStatusMessage()
-              }
-            </Typography>
-          </CardContent>
-        </div>
-      </Card>
+            {getStatusChip()}
+          </Box>
+          <Typography variant="body2" color="text.secondary">
+            {getMembershipStatusMessage()}
+          </Typography>
+        </Box>
+        {showJoinOrRenew && (
+          <Link to={{ pathname: JOIN }} style={{ textDecoration: 'none', flexShrink: 0 }}>
+            <Button
+              variant="contained"
+              color="primary"
+              sx={{ borderRadius: '10px', textTransform: 'none', fontWeight: 600 }}
+            >
+              {membershipStatus.isAMember || membershipStatus.isMembershipExpired
+                ? 'Renew Membership'
+                : 'Become a Member'}
+            </Button>
+          </Link>
+        )}
+      </CardContent>
+    </Card>
   )
 }
 
@@ -81,11 +128,11 @@ Membership.propTypes = {
 const mapStateToProps = ({ currentUser: { userData } }: IRedisState) => {
   return {
     userData: userData ||
-        // @ts-ignore
-        new IMap()
+      // @ts-ignore
+      new IMap()
   }
 }
 
 export default compose(
-    connect(mapStateToProps)
+  connect(mapStateToProps)
 )(Membership)
