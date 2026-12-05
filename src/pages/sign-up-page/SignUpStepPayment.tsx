@@ -16,8 +16,10 @@ import { compose } from 'underscore'
 import calc from '../../utilities/membershipUtils'
 import { IRedisState, IUser } from '../../entities/User'
 import { IUpdateUserData } from '../../reducers/currentUser'
-import { User } from '../../../functions/src/User';
+import { User } from '../../../functions/src/User'
 import { FunctionsError, httpsCallable } from 'firebase/functions'
+import { Alert, Box, Typography } from '@mui/material'
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
 
 const MEMBERSHIP_FEE = 20
 
@@ -157,29 +159,28 @@ function SignUpStepPayment({
   const getBody = () => {
     if (confirmationNumber) {
       return (
-        <div className="text-success text-center mt-4">
-          <div>
-            <div>Complete successfully</div>
-            <div>Confirmation: {confirmationNumber.substring(3)}</div>
-          </div>
-        </div>
+        <Alert severity="success" sx={{ mt: 3, borderRadius: '12px' }}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+            Membership confirmed!
+          </Typography>
+          <Typography variant="body2">
+            Confirmation: {confirmationNumber.substring(3)}
+          </Typography>
+        </Alert>
       )
     }
 
     if (!needToPay) {
       return (
-        <>
-          <div className="text-success text-center mt-4">
-            Your membership expires on{' '}
-            {dayjs(membershipExpiresAt).format('MMMM Do YYYY')}
-          </div>
-          <div className="text-success text-center">
-            You can renew it after{' '}
-            {dayjs(membershipExpiresAt)
-              .subtract(1, 'month')
-              .format('MMMM Do YYYY')}
-          </div>
-        </>
+        <Alert severity="success" sx={{ mt: 3, borderRadius: '12px' }}>
+          Your membership expires on{' '}
+          {dayjs(membershipExpiresAt).format('MMMM Do YYYY')}. You can renew it
+          after{' '}
+          {dayjs(membershipExpiresAt)
+            .subtract(1, 'month')
+            .format('MMMM Do YYYY')}
+          .
+        </Alert>
       )
     }
 
@@ -187,33 +188,51 @@ function SignUpStepPayment({
     return (
       <>
         {!checkoutMounted && (
-          <>
-            <h6 className="mt-3">Membership fee: ${MEMBERSHIP_FEE}</h6>
-            <h4 className="my-4">
-              Total amount: ${totalAmount > 0 ? totalAmount : ''}
-            </h4>
+          <Box
+            sx={{
+              mt: 3,
+              p: 2.5,
+              borderRadius: '12px',
+              backgroundColor: 'var(--br-primary-soft, #eef2ff)',
+              border: '1px solid #e0e7ff',
+              textAlign: 'center'
+            }}
+          >
+            <Typography variant="body2" sx={{ color: 'var(--br-muted, #64748b)', fontWeight: 500 }}>
+              Annual Membership Fee: ${MEMBERSHIP_FEE}
+            </Typography>
+            <Typography
+              variant="h5"
+              sx={{
+                mt: 0.5,
+                fontWeight: 700,
+                color: 'var(--br-heading, #0f172a)'
+              }}
+            >
+              Total: ${totalAmount > 0 ? totalAmount : ''}
+            </Typography>
             {membershipExpiresAt && (
-              <div className="text-success mb-3 text-center">
+              <Typography variant="body2" sx={{ mt: 1, color: '#15803d', fontWeight: 500 }}>
                 {dayjs(membershipExpiresAt).isAfter(dayjs())
                   ? `Your current membership expires on ${dayjs(membershipExpiresAt).format(
-                    'MMMM Do YYYY'
-                  )}`
+                      'MMMM Do YYYY'
+                    )}`
                   : `Your membership expired on ${dayjs(membershipExpiresAt).format(
-                    'MMMM Do YYYY'
-                  )}`}
-              </div>
+                      'MMMM Do YYYY'
+                    )}`}
+              </Typography>
             )}
-          </>
+          </Box>
         )}
         <div ref={checkoutContainerRef} className="mt-3" />
         {errorMessage && (
-          <div className="text-danger text-center mt-2">{errorMessage}</div>
+          <Alert severity="error" sx={{ mt: 2, borderRadius: '10px' }}>
+            {errorMessage}
+          </Alert>
         )}
       </>
     )
   }
-
-  console.log('SignUpStepPayment.render() called.')
 
   const handleClose = () => {
     navigate(ROOT)
@@ -227,30 +246,59 @@ function SignUpStepPayment({
     }
   }
 
-  return (
-    <div className="justify-content-center">
-      <h5 className="mt-5">Benefits to being part of Belmont Runners</h5>
-      &bull; Training at group runs and walks
-      <br />
-      &bull; Free or discounted workshops, clinics, and classes
-      <br />
-      &bull; Discounted entry to other local races
-      <br />
-      &bull; Membership with the Road Runners Club of America
-      <br />
-      &bull; Liability insurance coverage
-      <br />
-      &bull; Social events with fun, active local runners and walkers
-      <br />
-      &bull; 10% discount at{' '}
-      <a
-        target="_blank"
-        rel="noopener noreferrer"
-        href="https://arunnersmind.com"
-      >
-        A Runner's Mind
+  const benefits: React.ReactNode[] = [
+    'Training at group runs and walks',
+    'Free or discounted workshops, clinics, and classes',
+    'Discounted entry to other local races',
+    'Membership with the Road Runners Club of America',
+    'Liability insurance coverage',
+    'Social events with fun, active local runners and walkers',
+    <>
+      10% discount at{' '}
+      <a target="_blank" rel="noopener noreferrer" href="https://arunnersmind.com">
+        A Runner&apos;s Mind
       </a>
-      <br />
+    </>
+  ]
+
+  return (
+    <Box sx={{ mt: 3 }}>
+      <Typography
+        variant="subtitle1"
+        sx={{ fontWeight: 700, color: 'var(--br-heading, #0f172a)', mb: 1.5 }}
+      >
+        Benefits of being part of Belmont Runners
+      </Typography>
+      <Box
+        component="ul"
+        sx={{
+          listStyle: 'none',
+          p: 0,
+          m: 0,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 1
+        }}
+      >
+        {benefits.map((benefit, idx) => (
+          <Box
+            component="li"
+            key={idx}
+            sx={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: 1,
+              fontSize: '0.92rem',
+              color: 'var(--br-text, #334155)'
+            }}
+          >
+            <CheckCircleOutlineIcon
+              sx={{ fontSize: 18, color: 'var(--br-primary, #4f46e5)', mt: '2px', flexShrink: 0 }}
+            />
+            <span>{benefit}</span>
+          </Box>
+        ))}
+      </Box>
       {getBody()}
       {!checkoutMounted && (
         <SignUpStepperButton
@@ -258,9 +306,11 @@ function SignUpStepPayment({
           primaryText={
             confirmationNumber || !needToPay
               ? isLast
-              ? 'Finish'
-              : 'Next'
-              : isSubmitting ? 'Loading checkout...' : 'Pay Now'
+                ? 'Finish'
+                : 'Next'
+              : isSubmitting
+                ? 'Loading checkout...'
+                : 'Pay Now'
           }
           primaryDisabled={isSubmitting}
           showPrimary
@@ -270,12 +320,12 @@ function SignUpStepPayment({
           showSecondary={needToPay && !confirmationNumber}
         />
       )}
-      {
-        isSubmitting && !checkoutMounted && (<div className='text-center text-danger'>
-          <div>Please wait...</div>
-        </div>)
-      }
-    </div>
+      {isSubmitting && !checkoutMounted && (
+        <Typography variant="body2" sx={{ textAlign: 'center', color: 'var(--br-muted, #64748b)' }}>
+          Please wait...
+        </Typography>
+      )}
+    </Box>
   )
 }
 

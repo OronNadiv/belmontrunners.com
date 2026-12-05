@@ -1,4 +1,4 @@
-import { Button } from '@mui/material'
+import { Box, Button } from '@mui/material'
 import React from 'react'
 import * as PropTypes from 'prop-types'
 
@@ -24,15 +24,15 @@ function SignUpStepperButton({
                                showSecondary
                              }: Props) {
   return (
-    <div className="d-flex justify-content-between my-5">
+    <Box sx={{ display: 'flex', gap: 1.5, mt: 4, mb: 1 }}>
       {showSecondary && (
         <Button
-          className="mr-4"
-          variant="contained"
+          variant="outlined"
           color="inherit"
           fullWidth
           onClick={handleSecondaryClicked}
           disabled={secondaryDisabled}
+          sx={{ borderRadius: '10px', py: 1.1, textTransform: 'none', fontWeight: 600 }}
         >
           {secondaryText}
         </Button>
@@ -44,11 +44,12 @@ function SignUpStepperButton({
           fullWidth
           onClick={handlePrimaryClicked}
           disabled={primaryDisabled}
+          sx={{ borderRadius: '10px', py: 1.1, textTransform: 'none', fontWeight: 600 }}
         >
           {primaryText}
         </Button>
       )}
-    </div>
+    </Box>
   )
 }
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { Box, CircularProgress, Paper, Typography } from '@mui/material'
 import SignUpStepper, {
   STEP_AUTHENTICATION,
   STEP_MEMBERSHIP,
@@ -32,8 +33,11 @@ function SignUpPage({ isCurrentUserLoaded, firebaseUser }: Props) {
   }, [isCurrentUserLoaded, firebaseUser, steps])
 
   if (!isCurrentUserLoaded || !steps) {
-    // todo: show loading
-    return <></>
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', py: 10 }}>
+        <CircularProgress />
+      </Box>
+    )
   }
 
   // When returning from Stripe checkout, skip directly to the Membership step
@@ -43,9 +47,31 @@ function SignUpPage({ isCurrentUserLoaded, firebaseUser }: Props) {
     : 0
 
   return (
-    <div style={{ maxWidth: 350 }} className="mx-auto mt-4">
-      <SignUpStepper steps={steps} initialStep={initialStep} />
-    </div>
+    <Box sx={{ maxWidth: 540, mx: 'auto', px: 2, py: { xs: 3, sm: 5 } }}>
+      <Paper
+        elevation={0}
+        sx={{
+          p: { xs: 2.5, sm: 4 },
+          borderRadius: '16px',
+          border: '1px solid var(--br-border, #e2e8f0)',
+          boxShadow: '0 10px 30px -12px rgba(15, 23, 42, 0.1)'
+        }}
+      >
+        <Typography
+          component="h1"
+          variant="h5"
+          sx={{
+            textAlign: 'center',
+            fontWeight: 700,
+            color: 'var(--br-heading, #0f172a)',
+            mb: 3
+          }}
+        >
+          Join Belmont Runners
+        </Typography>
+        <SignUpStepper steps={steps} initialStep={initialStep} />
+      </Paper>
+    </Box>
   )
 }
 

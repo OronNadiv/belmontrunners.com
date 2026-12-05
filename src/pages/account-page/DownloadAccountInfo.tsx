@@ -3,7 +3,7 @@ import React, { useState } from 'react'
 import * as PropTypes from 'prop-types'
 import { connect } from 'react-redux'
 import { compose } from 'underscore'
-import { Button, Card, CardContent, Typography } from '@mui/material'
+import { Box, Button, Card, CardContent, Typography } from '@mui/material'
 import UpdateUserData from '../../components/HOC/UpdateUserData'
 // @ts-ignore
 import DownloadButton from 'react-dfb'
@@ -32,33 +32,49 @@ function DownloadAccountInfo({ firebaseUser, userData, isSubmitting }: Props) {
 
   return (
     firebaseUser && (
-      <Card className="d-flex flex-row align-content-center my-4">
-        <div className="mr-auto">
-          <CardContent>
-            <Typography component="h6" variant="h6">
+      <Card
+        variant="outlined"
+        sx={{
+          my: 2,
+          borderRadius: '14px',
+          borderColor: 'var(--br-border, #e2e8f0)'
+        }}
+      >
+        <CardContent
+          sx={{
+            display: 'flex',
+            flexDirection: { xs: 'column', sm: 'row' },
+            alignItems: { xs: 'flex-start', sm: 'center' },
+            justifyContent: 'space-between',
+            gap: 2,
+            p: 3,
+            '&:last-child': { pb: 3 }
+          }}
+        >
+          <Box>
+            <Typography component="h2" variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
               Export account data
             </Typography>
-            <Typography color="textSecondary">
-              Get all your personal information
+            <Typography variant="body2" color="text.secondary">
+              Download a copy of your personal information
             </Typography>
-          </CardContent>
-        </div>
-        <span className="px-3 d-flex">
-          <div className="align-self-center">
+          </Box>
+          <Box sx={{ flexShrink: 0 }}>
             <DownloadButton
               downloadData={downloadData}
               onClick={handleDownloadPI}
             >
               <Button
-                variant="contained"
+                variant="outlined"
                 color="primary"
                 disabled={isSubmitting}
+                sx={{ borderRadius: '10px', textTransform: 'none', fontWeight: 600 }}
               >
                 Download
               </Button>
             </DownloadButton>
-          </div>
-        </span>
+          </Box>
+        </CardContent>
       </Card>
     )
   )
