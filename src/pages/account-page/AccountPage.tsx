@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import * as PropTypes from 'prop-types'
+import { Box, Typography } from '@mui/material'
 import LoggedInState from '../../components/HOC/LoggedInState'
 import { connect } from 'react-redux'
 import { animateScroll } from 'react-scroll'
@@ -28,7 +29,24 @@ function AccountPage({ firebaseUser }: Props) {
   }
 
   return !firebaseUser ? null : (
-    <div className="mx-auto py-5 px-3" style={{ maxWidth: 600 }}>
+    <Box sx={{ maxWidth: 680, mx: 'auto', py: { xs: 4, sm: 6 }, px: { xs: 2, sm: 3 } }}>
+      <Box sx={{ mb: 3 }}>
+        <Typography
+          component="h1"
+          variant="h4"
+          sx={{
+            fontFamily: "var(--br-font-display, 'Plus Jakarta Sans', 'Inter', sans-serif)",
+            fontWeight: 700,
+            color: 'var(--br-heading, #0f172a)',
+            letterSpacing: '-0.02em'
+          }}
+        >
+          Account Settings
+        </Typography>
+        <Typography variant="body2" sx={{ color: 'var(--br-muted, #64748b)', mt: 0.5 }}>
+          Manage your membership, email, password, and account data
+        </Typography>
+      </Box>
       <Membership />
       <ChangeEmail
         // @ts-ignore
@@ -50,7 +68,7 @@ function AccountPage({ firebaseUser }: Props) {
         onSubmitting={handleSubmissionChanged}
         isSubmitting={isSubmitting}
       />
-    </div>
+    </Box>
   )
 }
 

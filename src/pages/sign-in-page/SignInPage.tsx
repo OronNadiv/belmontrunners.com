@@ -10,11 +10,14 @@ import {
   WRONG_PASSWORD_INVALID_EMAIL_OR_PASSWORD
 } from '../../messages'
 import {
+  Alert,
+  Box,
   Button,
   Dialog,
   DialogActions,
   DialogContent,
-  DialogTitle
+  DialogTitle,
+  Typography
 } from '@mui/material'
 import { FORGOT_PASSWORD, ROOT } from '../../urls'
 import LoggedInState from '../../components/HOC/LoggedInState'
@@ -118,13 +121,15 @@ function SignInPage({ firebaseUser }: Props) {
             onClose={handleClose}
             aria-labelledby="form-dialog-title"
           >
-            <DialogTitle>Sign In</DialogTitle>
+            <DialogTitle id="form-dialog-title" sx={{ pb: 1, fontWeight: 700 }}>
+              Sign In
+            </DialogTitle>
 
             <DialogContent>
               {errorMessage && (
-                <div className="mt-2 text-danger text-center">
+                <Alert severity="error" sx={{ mb: 2, borderRadius: '10px' }}>
                   {errorMessage}
-                </div>
+                </Alert>
               )}
 
               <Field
@@ -146,25 +151,32 @@ function SignInPage({ firebaseUser }: Props) {
                 validate={composeValidators(required, minPasswordLength)}
               />
 
-              <p className="float-right">
-                Forgot
-                <Link to={FORGOT_PASSWORD} className="ml-2">
-                  Password?
-                </Link>
-              </p>
+              <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1 }}>
+                <Typography variant="body2" sx={{ color: 'var(--br-muted, #64748b)' }}>
+                  Forgot{' '}
+                  <Link
+                    to={FORGOT_PASSWORD}
+                    style={{ color: 'var(--br-primary, #4f46e5)', fontWeight: 600 }}
+                  >
+                    Password?
+                  </Link>
+                </Typography>
+              </Box>
             </DialogContent>
 
-            <DialogActions>
-              <Button onClick={handleClose} disabled={isSigningIn}>
+            <DialogActions sx={{ px: 3, pb: 2.5, gap: 1 }}>
+              <Button onClick={handleClose} disabled={isSigningIn} color="inherit">
                 Cancel
               </Button>
               <Button
                 type="button"
+                variant="contained"
                 color="primary"
                 onClick={() => form.submit()}
                 disabled={isSigningIn}
+                sx={{ borderRadius: '10px', px: 3, textTransform: 'none', fontWeight: 600 }}
               >
-                Sign in
+                {isSigningIn ? 'Signing in...' : 'Sign in'}
               </Button>
             </DialogActions>
           </Dialog>

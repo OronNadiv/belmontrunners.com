@@ -2,7 +2,7 @@ import { functions } from '../../firebase'
 import React, { useState } from 'react'
 import * as PropTypes from 'prop-types'
 import { connect } from 'react-redux'
-import { Button, Card, CardContent, Typography } from '@mui/material'
+import { Box, Button, Card, CardContent, Typography } from '@mui/material'
 import DeleteAccountDialog from './DeleteAccountDialog'
 import { UID } from '../../fields'
 import { ROOT } from '../../urls'
@@ -26,7 +26,6 @@ function DeleteAccount({ firebaseUser, onSubmitting, isSubmitting }: Props) {
   }
   const handleDialogClosed = async (shouldDeleteAccount: boolean) => {
     setShowAccountDeletionDialog(false)
-    console.log('shouldDeleteAccount:', shouldDeleteAccount)
     if (shouldDeleteAccount) {
       try {
         onSubmitting(true)
@@ -35,10 +34,10 @@ function DeleteAccount({ firebaseUser, onSubmitting, isSubmitting }: Props) {
         })
         onSubmitting(false)
         window.location.href = ROOT
-      } catch (error) {
+      } catch (err) {
         onSubmitting(false)
-        console.error(error)
-        console.error('error from deleteAccount:', error)
+        console.error(err)
+        console.error('error from deleteAccount:', err)
         setError('Operation failed.')
       }
     }
@@ -56,27 +55,51 @@ function DeleteAccount({ firebaseUser, onSubmitting, isSubmitting }: Props) {
           onClose={handleDialogClosed}
           open={showAccountDeletionDialog}
         />
-        <Card className="d-flex flex-row align-content-center my-4">
-          <CardContent>
-            <Typography component="h6" variant="h6" className="text-danger">
-              Delete account
-            </Typography>
-            <Typography color="textSecondary">
-              Once you delete your account, there is no going back. Please be
-              certain.
-            </Typography>
-          </CardContent>
-          <span className="px-3 d-flex">
+        <Card
+          variant="outlined"
+          sx={{
+            my: 2,
+            borderRadius: '14px',
+            borderColor: '#fecaca',
+            backgroundColor: '#fef2f2'
+          }}
+        >
+          <CardContent
+            sx={{
+              display: 'flex',
+              flexDirection: { xs: 'column', sm: 'row' },
+              alignItems: { xs: 'flex-start', sm: 'center' },
+              justifyContent: 'space-between',
+              gap: 2,
+              p: 3,
+              '&:last-child': { pb: 3 }
+            }}
+          >
+            <Box>
+              <Typography component="h2" variant="h6" color="error" sx={{ fontWeight: 700, mb: 0.5 }}>
+                Delete account
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                Once you delete your account, there is no going back. Please be
+                certain.
+              </Typography>
+            </Box>
             <Button
               variant="outlined"
-              className=" align-self-center"
-              style={{ width: 165 }}
+              color="error"
               onClick={handleDeleteAccount}
               disabled={isSubmitting}
+              sx={{
+                borderRadius: '10px',
+                flexShrink: 0,
+                textTransform: 'none',
+                fontWeight: 600,
+                backgroundColor: '#ffffff'
+              }}
             >
               Delete account
             </Button>
-          </span>
+          </CardContent>
         </Card>
       </>
     )

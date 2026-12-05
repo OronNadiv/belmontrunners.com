@@ -28,9 +28,19 @@ const getInitials = (name: string) =>
 
 const getTeam = () => {
   return leadership.map((member, index) => {
+    const hasLinks = Boolean(
+      member.website ||
+        member.email ||
+        member.facebook ||
+        member.linkedin ||
+        member.twitter ||
+        member.instagram ||
+        member.strava ||
+        member.medium
+    )
     return (
-      <div className="col-6 col-md-4 col-lg-3" key={index}>
-        <div className="team_item">
+      <div className="col-12 col-sm-6 col-md-4 col-lg-3 mb-4 d-flex" key={index}>
+        <div className="team_item w-100">
           <div className="team_img">
             {member.image ? (
               <img
@@ -43,12 +53,19 @@ const getTeam = () => {
                 {getInitials(member.name)}
               </div>
             )}
-            <div className="hover">
+          </div>
+          <div className="team_name">
+            <h4>{member.name}</h4>
+            <p>{member.title}</p>
+          </div>
+          {hasLinks && (
+            <div className="team_social_links">
               {member.website && (
                 <a
                   target="_blank"
                   rel="noopener noreferrer"
                   href={`https://${member.website}`}
+                  aria-label={`${member.name} website`}
                 >
                   <i className="fas fa-link" />
                 </a>
@@ -58,6 +75,7 @@ const getTeam = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   href={`mailto:${member.email}`}
+                  aria-label={`Email ${member.name}`}
                 >
                   <i className="fas fa-envelope" />
                 </a>
@@ -67,6 +85,7 @@ const getTeam = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   href={`https://www.facebook.com/${member.facebook}`}
+                  aria-label={`${member.name} on Facebook`}
                 >
                   <i className="fab fa-facebook-f" />
                 </a>
@@ -76,6 +95,7 @@ const getTeam = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   href={`https://www.linkedin.com/in/${member.linkedin}`}
+                  aria-label={`${member.name} on LinkedIn`}
                 >
                   <i className="fab fa-linkedin-in" />
                 </a>
@@ -85,6 +105,7 @@ const getTeam = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   href={`https://twitter.com/${member.twitter}`}
+                  aria-label={`${member.name} on Twitter`}
                 >
                   <i className="fab fa-twitter" />
                 </a>
@@ -94,6 +115,7 @@ const getTeam = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   href={`https://www.instagram.com/${member.instagram}`}
+                  aria-label={`${member.name} on Instagram`}
                 >
                   <i className="fab fa-instagram" />
                 </a>
@@ -103,6 +125,7 @@ const getTeam = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   href={`https://www.strava.com/athletes/${member.strava}`}
+                  aria-label={`${member.name} on Strava`}
                 >
                   <i className="fab fa-strava" />
                 </a>
@@ -112,16 +135,13 @@ const getTeam = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   href={`https://${member.medium}.medium.com`}
+                  aria-label={`${member.name} on Medium`}
                 >
                   <i className="fab fa-medium" />
                 </a>
               )}
             </div>
-          </div>
-          <div className="team_name">
-            <h4>{member.name}</h4>
-            <p>{member.title}</p>
-          </div>
+          )}
         </div>
       </div>
     )
@@ -134,6 +154,7 @@ function Team() {
       <div className="container">
         <div className="main_title">
           <h2>Leadership</h2>
+          <p>The volunteers organizing our runs, community events, and club operations</p>
         </div>
         <div className="row team_inner">{getTeam()}</div>
       </div>
