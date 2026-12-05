@@ -4,6 +4,7 @@ interface Contact {
   addedBy?: string;
   displayName?: string;
   email: string;
+  emailLower?: string;
   /*
     Deprecated.  Can be removed.
     This flag is contact's subscription status active/inactive.

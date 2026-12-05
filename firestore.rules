@@ -115,6 +115,12 @@ service cloud.firestore {
       allow list, write: if false;
     }
 
+    // Subscribers collection: only readable by admins with subscribersRead permission
+    match /subscribers/{subscriberId} {
+      allow get, list: if hasPermission('subscribersRead');
+      allow write: if false;
+    }
+
     // User profiles
     match /users/{userId} {
       allow get: if isSelf(userId) || hasPermission('usersRead');
