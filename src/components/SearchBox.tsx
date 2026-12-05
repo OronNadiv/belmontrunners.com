@@ -1,4 +1,4 @@
-import { IconButton, InputBase, Paper } from '@mui/material'
+import { InputBase, Paper } from '@mui/material'
 import SearchIcon from '@mui/icons-material/Search'
 import React from 'react'
 import * as PropTypes from 'prop-types'
@@ -10,28 +10,40 @@ interface Props {
 }
 
 function SearchBox({ onChange, placeholder = 'Search', children }: Props) {
-  function handleSearch(event: any) {
+  function handleSearch(event: React.ChangeEvent<HTMLInputElement>) {
     onChange(event.target.value)
   }
 
-  //    {/*<div className='d-flex justify-content-center row'>*/}
   return (
     <div>
-      <Paper className="mx-auto my-4" sx={{
-        padding: '2px 4px',
-        display: 'flex',
-        alignItems: 'center',
-        maxWidth: 500,
-        flexGrow: 1
-      }}>
+      <Paper
+        elevation={0}
+        className="mx-auto my-4"
+        sx={{
+          px: 1.75,
+          py: 0.75,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+          maxWidth: 520,
+          flexGrow: 1,
+          borderRadius: '12px',
+          border: '1px solid var(--br-border, #e2e8f0)',
+          backgroundColor: 'var(--br-surface, #ffffff)',
+          transition: 'border-color 180ms ease, box-shadow 180ms ease',
+          '&:focus-within': {
+            borderColor: 'var(--br-primary, #4f46e5)',
+            boxShadow: '0 0 0 3px rgba(79, 70, 229, 0.14)'
+          }
+        }}
+      >
+        <SearchIcon sx={{ color: 'var(--br-muted, #64748b)', fontSize: 20 }} />
         <InputBase
-          sx={{ marginLeft: 1, flexGrow: 1 }}
+          sx={{ flexGrow: 1, fontSize: '0.96rem', color: 'var(--br-heading, #0f172a)' }}
           placeholder={placeholder}
+          inputProps={{ 'aria-label': placeholder }}
           onChange={handleSearch}
         />
-        <IconButton sx={{ padding: '10px' }} aria-label="Search">
-          <SearchIcon />
-        </IconButton>
       </Paper>
       {children}
     </div>
