@@ -1,6 +1,7 @@
 import { User, reauthenticateWithCredential, AuthError, updatePassword, EmailAuthProvider } from 'firebase/auth'
 import React, { useState } from 'react'
 import {
+  Alert,
   Button,
   Dialog,
   DialogActions,
@@ -109,18 +110,20 @@ function ChangePasswordDialog({ onClose, firebaseUser }: Props) {
               onClose={handleClose}
               aria-labelledby="form-dialog-title"
             >
-              <DialogTitle>Change Password</DialogTitle>
+              <DialogTitle id="form-dialog-title" sx={{ pb: 1, fontWeight: 700 }}>
+                Change Password
+              </DialogTitle>
 
               <DialogContent>
                 {errorMessage && (
-                  <div className="mt-2 text-danger text-center">
+                  <Alert severity="error" sx={{ mb: 2, borderRadius: '10px' }}>
                     {errorMessage}
-                  </div>
+                  </Alert>
                 )}
                 {isSuccess ? (
-                  <div className="text-success text-center mt-4">
+                  <Alert severity="success" sx={{ mt: 1, borderRadius: '10px' }}>
                     Password changed successfully.
-                  </div>
+                  </Alert>
                 ) : (
                   <div>
                     <Field
@@ -156,15 +159,22 @@ function ChangePasswordDialog({ onClose, firebaseUser }: Props) {
                 )}
               </DialogContent>
 
-              <DialogActions>
+              <DialogActions sx={{ px: 3, pb: 2.5, gap: 1 }}>
                 {isSuccess ? (
-                  <Button type="button" color="primary" onClick={handleClose}>
+                  <Button
+                    type="button"
+                    variant="contained"
+                    color="primary"
+                    onClick={handleClose}
+                    sx={{ borderRadius: '10px', px: 3 }}
+                  >
                     Close
                   </Button>
                 ) : (
-                  <div>
+                  <>
                     <Button
                       type="button"
+                      color="inherit"
                       onClick={handleClose}
                       disabled={isSubmitting}
                     >
@@ -172,13 +182,15 @@ function ChangePasswordDialog({ onClose, firebaseUser }: Props) {
                     </Button>
                     <Button
                       type="button"
+                      variant="contained"
                       color="primary"
                       disabled={isSubmitting}
                       onClick={form.submit}
+                      sx={{ borderRadius: '10px', px: 3 }}
                     >
-                      Submit
+                      {isSubmitting ? 'Saving...' : 'Submit'}
                     </Button>
-                  </div>
+                  </>
                 )}
               </DialogActions>
             </Dialog>
