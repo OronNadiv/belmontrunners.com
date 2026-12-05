@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import * as EmailValidator from 'email-validator'
 import { httpsCallable } from 'firebase/functions'
 import { Alert, AlertColor, Box, IconButton, Snackbar, Typography } from '@mui/material'
@@ -25,60 +25,71 @@ const Subscribe = () => {
   const [recaptchaVerifier, setRecaptchaVerifier] = useState<RecaptchaVerifier>()
   const [captchaFailed, setCaptchaFailed] = useState(false)
   const [notRobot, setNotRobot] = useState(true) // NOTE: setting to true disables the captcha verification.
+  const clearMessageTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
-    ;(async function() {
-      if (!isSubmitting || !notRobot) {
-        return
+    return () => {
+      if (clearMessageTimerRef.current) {
+        clearTimeout(clearMessageTimerRef.current)
       }
+    }
+  }, [])
 
-      // we are submitting and we are not a robot.
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    if (isSubmitting || !notRobot) {
+      return
+    }
 
-      if (!email || !email.trim()) {
-        console.warn('email is empty.')
-        setMessage('Please enter a valid email address.')
-        setMessageLevel('alert-warning')
-        setIsSubmitting(false)
-        return
-      }
-      if (!EmailValidator.validate(email)) {
-        console.warn('email is invalid.')
-        setMessage(
-          'You have entered an invalid e-mail address. Please try again.'
-        )
-        setMessageLevel('alert-warning')
-        setIsSubmitting(false)
-        return
-      }
+    if (clearMessageTimerRef.current) {
+      clearTimeout(clearMessageTimerRef.current)
+      clearMessageTimerRef.current = null
+    }
 
-      setMessage('Submitting...')
-      setMessageLevel('alert-info')
-      try {
-        const addContact = httpsCallable(functions, 'addContact')
+    const trimmedEmail = email.trim()
+    if (!trimmedEmail) {
+      console.warn('email is empty.')
+      setMessage('Please enter a valid email address.')
+      setMessageLevel('alert-warning')
+      return
+    }
+    if (!EmailValidator.validate(trimmedEmail)) {
+      console.warn('email is invalid.')
+      setMessage(
+        'You have entered an invalid e-mail address. Please try again.'
+      )
+      setMessageLevel('alert-warning')
+      return
+    }
 
-        console.log('calling addContact')
-        const response = await addContact({ email })
-        console.log('addContact.response:', response)
+    setIsSubmitting(true)
+    setMessage('Submitting...')
+    setMessageLevel('alert-info')
+    try {
+      const addContact = httpsCallable(functions, 'addContact')
 
-        setEmail('')
-        setMessage('Subscription complete successfully.')
-        setMessageLevel('alert-success')
+      console.log('calling addContact')
+      const response = await addContact({ email: trimmedEmail })
+      console.log('addContact.response:', response)
 
-        setTimeout(() => {
-          setMessage('')
-          setMessageLevel('')
-        }, 5000)
-      } catch (error) {
-        console.error(error)
-        console.error('error response:', error)
-        setMessage('Oops, something went wrong.  Please try again later.')
-        setMessageLevel('alert-danger')
-      } finally {
-        setIsSubmitting(false)
-      }
-    })()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isSubmitting, notRobot])
+      setEmail('')
+      setMessage('Subscription complete successfully.')
+      setMessageLevel('alert-success')
+
+      clearMessageTimerRef.current = setTimeout(() => {
+        setMessage('')
+        setMessageLevel('')
+        clearMessageTimerRef.current = null
+      }, 5000)
+    } catch (error) {
+      console.error(error)
+      console.error('error response:', error)
+      setMessage('Oops, something went wrong.  Please try again later.')
+      setMessageLevel('alert-danger')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
 
   const [recaptcha, setRecaptcha] = useState<HTMLButtonElement | null>(null)
   useEffect(() => {
@@ -196,6 +207,9 @@ const Subscribe = () => {
 
           <div id="mc_embed_signup">
             <Box
+              component="form"
+              onSubmit={handleSubmit}
+              noValidate
               sx={{
                 display: 'flex',
                 flexWrap: 'wrap',
@@ -218,13 +232,10 @@ const Subscribe = () => {
                 className="subscribe_modern_input"
               />
               <button
+                type="submit"
                 className="subscribe_modern_btn"
                 disabled={isSubmitting}
                 ref={ref => setRecaptcha(ref)}
-                onClick={e => {
-                  e && e.preventDefault()
-                  setIsSubmitting(true)
-                }}
               >
                 {isSubmitting ? 'Subscribing...' : 'Subscribe'}
               </button>
