@@ -1,10 +1,9 @@
 import { App } from 'firebase-admin/app'
 import { getAdminFirestore, getAdminAuth } from './adminHelpers'
 import Contact from './Contact'
-import { ARRAY_KEY } from './fields'
+import { SUBSCRIBERS_ARRAY_KEY } from './fields'
 import got from 'got'
 
-const { reject } = require('underscore')
 const md5 = require('md5')
 
 interface DeleteUserParam {
@@ -32,15 +31,20 @@ const DeleteUser =(admin: App, apiKey: string) => {
 
     const deleteFromContacts = async () => {
       console.info(`deleteFromContacts called.  uid: ${uid}`)
-      const contactsData = await contactsDoc.get()
-      const contacts = contactsData.data()
-      if (contacts && contacts[ARRAY_KEY]) {
-        const filteredContacts = reject(
-          contacts[ARRAY_KEY],
-          (item: Contact) => item.uid === uid
+      await firestore.runTransaction(async (tx) => {
+        const contactsData = await tx.get(contactsDoc)
+        const contacts = contactsData.data()
+        const existingContacts = contacts && contacts[SUBSCRIBERS_ARRAY_KEY]
+        if (!Array.isArray(existingContacts)) {
+          return
+        }
+        const filteredContacts = existingContacts.filter(
+          (item: Contact) => item?.uid !== uid
         )
-        await contactsDoc.set({ [ARRAY_KEY]: filteredContacts })
-      }
+        if (filteredContacts.length !== existingContacts.length) {
+          tx.update(contactsDoc, { [SUBSCRIBERS_ARRAY_KEY]: filteredContacts })
+        }
+      })
       console.info('deleteFromContacts complete successfully.')
     }
 
