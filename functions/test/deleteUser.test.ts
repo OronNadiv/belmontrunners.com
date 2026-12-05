@@ -21,35 +21,47 @@ describe('DeleteUser', () => {
     jest.spyOn(console, 'error').mockImplementation(() => {})
   })
 
-  const setup = (contactsDocData: any) => {
+  const setup = (matchingSubscriberDocs: Array<{ id: string }> = []) => {
     const mockUserDelete = jest.fn().mockResolvedValue(undefined)
-    const mockContactsUpdate = jest.fn().mockResolvedValue(undefined)
+    const mockBatchDelete = jest.fn()
+    const mockBatchCommit = jest.fn().mockResolvedValue(undefined)
     const mockAuthDeleteUser = jest.fn().mockResolvedValue(undefined)
-    const contactsDocRef = { id: 'items' }
+
+    const subscriberDocs = matchingSubscriberDocs.map((d) => ({
+      id: d.id,
+      ref: { id: d.id }
+    }))
 
     const mockAdmin: any = {
       firestore: jest.fn(() => ({
-        doc: jest.fn((path: string) => {
-          expect(path).toBe('subscribers/items')
-          return contactsDocRef
-        }),
-        runTransaction: jest.fn(async (cb: (tx: any) => Promise<void>) => {
-          const tx = {
-            get: jest.fn(async (ref: any) => {
-              expect(ref).toBe(contactsDocRef)
-              return { data: () => contactsDocData }
-            }),
-            update: mockContactsUpdate
-          }
-          await cb(tx)
-        }),
+        batch: jest.fn(() => ({
+          delete: mockBatchDelete,
+          commit: mockBatchCommit
+        })),
         collection: jest.fn((name: string) => {
-          expect(name).toBe('users')
-          return {
-            doc: jest.fn((uid: string) => ({
-              delete: () => mockUserDelete(uid)
-            }))
+          if (name === 'users') {
+            return {
+              doc: jest.fn((uid: string) => ({
+                delete: () => mockUserDelete(uid)
+              }))
+            }
           }
+          if (name === 'subscribers') {
+            return {
+              where: jest.fn((field: string, op: string, val: string) => {
+                expect(field).toBe('uid')
+                expect(op).toBe('==')
+                const matched = subscriberDocs.filter((d) => d.id === val || matchingSubscriberDocs.length > 0)
+                return {
+                  get: jest.fn().mockResolvedValue({
+                    empty: matched.length === 0,
+                    docs: matched
+                  })
+                }
+              })
+            }
+          }
+          throw new Error(`Unexpected collection: ${name}`)
         })
       })),
       auth: jest.fn(() => ({
@@ -60,27 +72,29 @@ describe('DeleteUser', () => {
     return {
       deleteUser: DeleteUser(mockAdmin, apiKey),
       mockUserDelete,
-      mockContactsUpdate,
-      mockAuthDeleteUser
+      mockBatchDelete,
+      mockBatchCommit,
+      mockAuthDeleteUser,
+      subscriberDocs
     }
   }
 
-  it('deletes user from users collection, subscribers/items, Firebase Auth, and MailChimp', async () => {
+  it('deletes user from users collection, subscribers collection, Firebase Auth, and MailChimp', async () => {
     mockGotDelete.mockResolvedValueOnce({})
-    const { deleteUser, mockUserDelete, mockContactsUpdate, mockAuthDeleteUser } = setup({
-      values: [
-        { uid: 'target-uid', email: 'Target@Example.com' },
-        { uid: 'keep-uid', email: 'keep@example.com' }
-      ]
-    })
+    const {
+      deleteUser,
+      mockUserDelete,
+      mockBatchDelete,
+      mockBatchCommit,
+      mockAuthDeleteUser,
+      subscriberDocs
+    } = setup([{ id: 'target-uid' }])
 
     await deleteUser({ uid: 'target-uid', email: 'Target@Example.com' })
 
     expect(mockUserDelete).toHaveBeenCalledWith('target-uid')
-    expect(mockContactsUpdate).toHaveBeenCalledWith(
-      { id: 'items' },
-      { values: [{ uid: 'keep-uid', email: 'keep@example.com' }] }
-    )
+    expect(mockBatchDelete).toHaveBeenCalledWith(subscriberDocs[0].ref)
+    expect(mockBatchCommit).toHaveBeenCalledTimes(1)
     expect(mockAuthDeleteUser).toHaveBeenCalledWith('target-uid')
     expect(mockGotDelete).toHaveBeenCalledWith(
       `https://us3.api.mailchimp.com/3.0/lists/7cffd16da0/members/${md5('target@example.com')}`,
@@ -88,31 +102,37 @@ describe('DeleteUser', () => {
     )
   })
 
-  it('handles missing subscribers/items doc cleanly without calling update', async () => {
+  it('handles missing subscriber docs cleanly without committing a batch delete', async () => {
     mockGotDelete.mockResolvedValueOnce({})
-    const { deleteUser, mockContactsUpdate, mockUserDelete, mockAuthDeleteUser } = setup(undefined)
+    const { deleteUser, mockBatchDelete, mockBatchCommit, mockUserDelete, mockAuthDeleteUser } =
+      setup([])
 
     await deleteUser({ uid: 'target-uid', email: 'target@example.com' })
 
     expect(mockUserDelete).toHaveBeenCalledWith('target-uid')
-    expect(mockContactsUpdate).not.toHaveBeenCalled()
+    expect(mockBatchDelete).not.toHaveBeenCalled()
+    expect(mockBatchCommit).not.toHaveBeenCalled()
     expect(mockAuthDeleteUser).toHaveBeenCalledWith('target-uid')
   })
 
-  it('handles MailChimp 404 and server errors without throwing', async () => {
-    const { deleteUser } = setup({ values: [] })
-
+  it('logs warning on MailChimp 404 and continues without throwing', async () => {
     mockGotDelete.mockRejectedValueOnce({
       response: { statusCode: 404, statusMessage: 'Not Found' }
     })
+    const { deleteUser } = setup([])
+
     await expect(deleteUser({ uid: 'u1', email: 'u1@example.com' })).resolves.toBeUndefined()
     expect(console.warn).toHaveBeenCalledWith('MailChimp returned 404.  message:', 'Not Found')
+  })
 
+  it('logs sanitized error on non-404 MailChimp failure without throwing', async () => {
     mockGotDelete.mockRejectedValueOnce({
       response: { statusCode: 500 },
       code: 'ERR_NON_2XX_3XX_RESPONSE'
     })
-    await expect(deleteUser({ uid: 'u2', email: 'u2@example.com' })).resolves.toBeUndefined()
+    const { deleteUser } = setup([])
+
+    await expect(deleteUser({ uid: 'u1', email: 'u1@example.com' })).resolves.toBeUndefined()
     expect(console.error).toHaveBeenCalledWith('deleteFromMailChimp failed.', {
       statusCode: 500,
       code: 'ERR_NON_2XX_3XX_RESPONSE'
