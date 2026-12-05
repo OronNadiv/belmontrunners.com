@@ -5,12 +5,12 @@ import {
 } from '@mui/material'
 import * as PropTypes from 'prop-types'
 
-const ACTION_COLOR = '#b39ddb'
-const LINK_COLOR = 'crimson'
+const ACTION_COLOR = '#c7d2fe'
+const LINK_COLOR = '#a5b4fc'
 
 interface Props {
-  action?: string
-  message: string
+  action?: any
+  message: any
   onClose?: () => void
 }
 function Snackbar({ action, message, onClose }: Props) {
@@ -25,7 +25,13 @@ function Snackbar({ action, message, onClose }: Props) {
     >
       <SnackbarContent
         aria-describedby="client-snackbar"
-        sx={{ backgroundColor: '#673ab7' }}
+        sx={{
+          backgroundColor: 'var(--br-heading, #0f172a)',
+          color: '#ffffff',
+          borderRadius: '12px',
+          border: '1px solid rgba(255, 255, 255, 0.12)',
+          boxShadow: '0 14px 32px -8px rgba(15, 23, 42, 0.35)'
+        }}
         message={message}
         action={action}
       />
