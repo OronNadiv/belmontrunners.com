@@ -257,6 +257,8 @@ function EventSchedule() {
                               label="Special Event"
                               size="small"
                               sx={{
+                                height: 24,
+                                fontSize: '0.72rem',
                                 backgroundColor: '#fef2f2',
                                 color: '#b91c1c',
                                 border: '1px solid #fecaca',
@@ -271,6 +273,8 @@ function EventSchedule() {
                               label="Members Only"
                               size="small"
                               sx={{
+                                height: 24,
+                                fontSize: '0.72rem',
                                 backgroundColor: 'var(--br-primary-soft, #eef2ff)',
                                 color: 'var(--br-primary-dark, #3730a3)',
                                 border: '1px solid rgba(79, 70, 229, 0.2)',

@@ -63,7 +63,8 @@ export const EventCard = styled('article')(({ theme }) => ({
   },
   [theme.breakpoints.down('md')]: {
     flexDirection: 'column',
-    padding: '1.125rem'
+    gap: '0.75rem',
+    padding: '1rem'
   }
 }))
 
@@ -86,8 +87,9 @@ export const DateBadge = styled('div')(({ theme }) => ({
     minHeight: 0,
     flexDirection: 'row',
     justifyContent: 'flex-start',
-    gap: '0.75rem',
-    padding: '0.55rem 0.85rem'
+    gap: '0.5rem',
+    padding: '0.45rem 0.75rem',
+    borderRadius: 10
   }
 }))
 
@@ -100,13 +102,16 @@ export const DateBadgeDow = styled('span')({
   lineHeight: 1.2
 })
 
-export const DateBadgeDay = styled('span')({
+export const DateBadgeDay = styled('span')(({ theme }) => ({
   fontFamily: "var(--br-font-display, 'Plus Jakarta Sans', 'Inter', sans-serif)",
   fontSize: '1.6rem',
   fontWeight: 800,
   color: 'var(--br-heading, #0f172a)',
-  lineHeight: 1.15
-})
+  lineHeight: 1.15,
+  [theme.breakpoints.down('md')]: {
+    fontSize: '1.25rem'
+  }
+}))
 
 export const DateBadgeMonth = styled('span')({
   fontSize: '0.75rem',
@@ -140,34 +145,45 @@ export const BadgeRow = styled('div')({
   display: 'flex',
   flexWrap: 'wrap',
   alignItems: 'center',
-  gap: '0.5rem'
+  gap: '0.4rem'
 })
 
-export const EventTitle = styled('h4')({
+export const EventTitle = styled('h4')(({ theme }) => ({
   margin: 0,
   fontFamily: "var(--br-font-display, 'Plus Jakarta Sans', 'Inter', sans-serif)",
   fontSize: '1.2rem',
   fontWeight: 700,
   color: 'var(--br-heading, #0f172a)',
   lineHeight: 1.3,
-  letterSpacing: '-0.015em'
-})
+  letterSpacing: '-0.015em',
+  [theme.breakpoints.down('md')]: {
+    fontSize: '1.08rem',
+    lineHeight: 1.28
+  }
+}))
 
-export const EventInfoLine = styled('div')({
+export const EventInfoLine = styled('div')(({ theme }) => ({
   display: 'flex',
   alignItems: 'flex-start',
   gap: '0.5rem',
   fontSize: '0.94rem',
   lineHeight: 1.5,
-  color: 'var(--br-text, #334155)'
-})
+  color: 'var(--br-text, #334155)',
+  [theme.breakpoints.down('md')]: {
+    fontSize: '0.88rem',
+    lineHeight: 1.45
+  }
+}))
 
-export const ActionLinksRow = styled('div')({
+export const ActionLinksRow = styled('div')(({ theme }) => ({
   display: 'flex',
   flexWrap: 'wrap',
   gap: '0.5rem',
-  marginTop: '0.35rem'
-})
+  marginTop: '0.35rem',
+  [theme.breakpoints.down('md')]: {
+    marginTop: '0.2rem'
+  }
+}))
 
 export const EventImageStripButton = styled('button')(({ theme }) => ({
   display: 'flex',
@@ -187,7 +203,7 @@ export const EventImageStripButton = styled('button')(({ theme }) => ({
   },
   [theme.breakpoints.down('md')]: {
     width: '100%',
-    height: 180
+    height: 160
   }
 }))
 
@@ -207,12 +223,17 @@ export const WeatherAside = styled('div')(({ theme }) => ({
   alignItems: 'flex-end',
   gap: '0.5rem',
   [theme.breakpoints.down('md')]: {
-    alignSelf: 'flex-start',
-    alignItems: 'flex-start'
+    width: '100%',
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    paddingTop: '0.65rem',
+    borderTop: '1px solid var(--br-border, #e2e8f0)'
   }
 }))
 
-export const WeatherPill = styled('a')({
+export const WeatherPill = styled('a')(({ theme }) => ({
   display: 'inline-flex',
   alignItems: 'center',
   gap: '0.5rem',
@@ -226,8 +247,11 @@ export const WeatherPill = styled('a')({
   '&:hover': {
     borderColor: '#cbd5e1',
     backgroundColor: '#f1f5f9'
+  },
+  [theme.breakpoints.down('md')]: {
+    padding: '0.35rem 0.75rem'
   }
-})
+}))
 
 export const WeatherMeta = styled('div')({
   display: 'flex',
