@@ -31,24 +31,20 @@ function MapComponent() {
       <div className="home_details">
         <div className="container">
           <div className="box_home_details">
+            <span className="contact_card_eyebrow">Contact Us</span>
             <h3 className="contact_card_title">Get in Touch</h3>
-            <div className="contact_card_row">
-              <div className="contact_card_icon">
-                <EmailOutlinedIcon fontSize="small" />
-              </div>
-              <div>
-                <h4>
-                  <a
-                    href="mailto:info@belmontrunners.com"
-                    target="_blank"
-                    rel="noreferrer noopener"
-                  >
-                    info@belmontrunners.com
-                  </a>
-                </h4>
-                <p>Send us your question anytime!</p>
-              </div>
-            </div>
+            <p className="contact_card_desc">
+              Questions about runs, routes, or membership? Reach out anytime.
+            </p>
+            <a
+              className="contact_email_btn"
+              href="mailto:info@belmontrunners.com"
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              <EmailOutlinedIcon fontSize="small" />
+              <span>info@belmontrunners.com</span>
+            </a>
           </div>
         </div>
       </div>
