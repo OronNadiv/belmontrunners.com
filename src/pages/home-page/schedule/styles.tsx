@@ -230,8 +230,12 @@ export const WeatherPill = styled('a')({
 })
 
 export const WeatherIconImg = styled('img')({
-  width: 30,
-  height: 30,
+  width: 32,
+  height: 32,
+  padding: 2,
+  borderRadius: '50%',
+  backgroundColor: '#cbd5e1',
+  filter: 'drop-shadow(0 1px 1px rgba(15, 23, 42, 0.25))',
   objectFit: 'contain'
 })
 
