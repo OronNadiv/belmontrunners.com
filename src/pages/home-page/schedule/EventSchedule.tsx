@@ -287,7 +287,7 @@ function EventSchedule() {
                       )}
 
                       <EventTitle>
-                        {filteredEvent.moment.format('dddd')} &middot; {filteredEvent.subject}
+                        {filteredEvent.subject}
                       </EventTitle>
 
                       {filteredEvent.what && (
