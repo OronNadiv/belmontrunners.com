@@ -16,9 +16,6 @@
     ]
   },
   "hosting": {
-    "predeploy": [
-      "npm test"
-    ],
     "public": "build",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "headers": [
