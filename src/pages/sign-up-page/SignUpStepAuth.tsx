@@ -31,7 +31,7 @@ import { Field, Form } from 'react-final-form'
 import { DISPLAY_NAME, EMAIL, PASSWORD } from '../../fields'
 import { animateScroll } from 'react-scroll'
 import { compose } from 'underscore'
-import { required, isEmail, minNewPasswordLength, composeValidators } from '../../utilities/formValidators'
+import { required, requiredTrimmed, isEmail, minNewPasswordLength, composeValidators } from '../../utilities/formValidators'
 import { IUserOptionalProps } from '../../entities/User'
 import {auth, firestore} from '../../firebase';
 
@@ -56,6 +56,11 @@ function SignUpStepAuth({ onNextClicked, isLast }: Props) {
     const displayName = _s.words(_s.clean(fullName))
       .map((w) => _s.capitalize(w))
       .join(' ')
+
+    if (!displayName) {
+      setErrorMessage('Please enter your full name.')
+      return
+    }
 
     setErrorMessage('')
     setIsSigningUp(true)
@@ -138,7 +143,7 @@ function SignUpStepAuth({ onNextClicked, isLast }: Props) {
               fullWidth
               name={DISPLAY_NAME}
               component={TextField}
-              validate={required}
+              validate={requiredTrimmed}
             />
 
             <Field
