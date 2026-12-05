@@ -45,6 +45,57 @@ service cloud.firestore {
         (data.displayName is string && data.displayName.trim().size() > 0);
     }
 
+    function isOptionalShortString(data, key, maxLen) {
+      return !(key in data) ||
+        data[key] == null ||
+        (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function hasValidEmailVerified(data) {
+      return !('emailVerified' in data) ||
+        (data.emailVerified is bool &&
+          data.emailVerified == request.auth.token.email_verified);
+    }
+
+    function hasValidPhotoUrl(data) {
+      return !('photoURL' in data) ||
+        data.photoURL == null ||
+        (data.photoURL is string &&
+          (data.photoURL == '' ||
+            (data.photoURL.size() <= 2048 && data.photoURL.matches('^https://.*'))));
+    }
+
+    function hasValidVisibility(data) {
+      return !('visibility' in data) ||
+        (data.visibility is map &&
+          data.visibility.keys().hasOnly([
+            'uid', 'displayName', 'email', 'photoURL', 'phone',
+            'address1', 'address2', 'city', 'state', 'zip', 'gender', 'gravatarUrl'
+          ]));
+    }
+
+    function hasValidProfileTextFields(data) {
+      return isOptionalShortString(data, 'displayName', 120) &&
+        isOptionalShortString(data, 'address1', 200) &&
+        isOptionalShortString(data, 'address2', 200) &&
+        isOptionalShortString(data, 'city', 120) &&
+        isOptionalShortString(data, 'state', 64) &&
+        isOptionalShortString(data, 'zip', 32) &&
+        isOptionalShortString(data, 'phone', 40) &&
+        isOptionalShortString(data, 'gender', 40);
+    }
+
+    function hasValidEmailVerifiedOnUpdate() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['emailVerified']) ||
+        hasValidEmailVerified(request.resource.data);
+    }
+
+    function hasValidSelfUserData(data) {
+      return hasValidPhotoUrl(data) &&
+        hasValidVisibility(data) &&
+        hasValidProfileTextFields(data);
+    }
+
     // Public club run schedule populated by updateEventsCronJob
     match /events/items {
       allow get: if true;
@@ -73,13 +124,17 @@ service cloud.firestore {
       allow create: if isSelf(userId) &&
         request.resource.data.keys().hasOnly(allowedSelfUserFields()) &&
         request.resource.data.displayName is string &&
-        request.resource.data.displayName.trim().size() > 0;
+        request.resource.data.displayName.trim().size() > 0 &&
+        hasValidEmailVerified(request.resource.data) &&
+        hasValidSelfUserData(request.resource.data);
 
       // Self-updates are restricted to profile fields; usersWrite admins may update notInterestedInBecomingAMember
       allow update: if (
           isSelf(userId) &&
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(allowedSelfUserFields()) &&
-          hasValidDisplayName(request.resource.data)
+          hasValidDisplayName(request.resource.data) &&
+          hasValidEmailVerifiedOnUpdate() &&
+          hasValidSelfUserData(request.resource.data)
         ) || (
           hasPermission('usersWrite') &&
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['notInterestedInBecomingAMember'])
