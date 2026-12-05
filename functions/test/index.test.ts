@@ -158,11 +158,13 @@ describe('Cloud Functions entrypoints (index.ts)', () => {
 
     expect(res.set).toHaveBeenCalledWith(
       expect.objectContaining({
+        'cache-control': 'public, max-age=300, s-maxage=900',
         'content-type': 'text/calendar; charset=UTF-8',
         'x-content-type-options': 'nosniff',
         'x-frame-options': 'SAMEORIGIN'
       })
     )
+    expect(res.set.mock.calls[0][0]).not.toHaveProperty('x-xss-protection')
     expect(res.send).toHaveBeenCalledWith(Buffer.from('BEGIN:VCALENDAR\nEND:VCALENDAR'))
 
     const boom = new Error('ical error')
@@ -241,11 +243,21 @@ describe('Cloud Functions entrypoints (index.ts)', () => {
 
     it('rejects non-admin attempting to delete another user', async () => {
       mockUsersDeleteDocGet.mockResolvedValueOnce({ data: () => ({ admin1: true }) })
-      mockTargetUserDocGet.mockResolvedValueOnce({ data: () => ({ email: 'other@example.com' }) })
 
       await expect(
         (deleteUser as any).run({ uid: 'other' }, { auth: { uid: 'regular', token: {} } })
       ).rejects.toMatchObject({ code: 'permission-denied' })
+      expect(mockTargetUserDocGet).not.toHaveBeenCalled()
+      expect(mockDeleteUserRun).not.toHaveBeenCalled()
+    })
+
+    it('rejects non-boolean truthy permission values for deleteUser', async () => {
+      mockUsersDeleteDocGet.mockResolvedValueOnce({ data: () => ({ admin1: 'false' }) })
+
+      await expect(
+        (deleteUser as any).run({ uid: 'other' }, { auth: { uid: 'admin1', token: {} } })
+      ).rejects.toMatchObject({ code: 'permission-denied' })
+      expect(mockTargetUserDocGet).not.toHaveBeenCalled()
       expect(mockDeleteUserRun).not.toHaveBeenCalled()
     })
 

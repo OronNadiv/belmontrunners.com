@@ -15,7 +15,6 @@ import { UserRecord } from 'firebase-functions/v1/auth'
 import { App, initializeApp } from 'firebase-admin/app'
 import { getAdminFirestore } from './adminHelpers'
 import { EMAIL } from './fields'
-import { props } from 'bluebird'
 import { Firestore } from 'firebase-admin/firestore'
 
 const admin: App = initializeApp()
@@ -85,27 +84,25 @@ export const updateEventsCronJob = functions
   })
 
 export const waiver = functions
+  .runWith({ maxInstances: 5 })
   .https
   .onRequest(async (req: functions.https.Request, res: functions.Response) => {
     res.redirect('https://docs.google.com/forms/d/e/1FAIpQLSfYxlbWAzK1jAcdE_5-ijxORNVz2YU4BdSVt2Dk-DByncIEkw/viewform')
   })
 
 export const ical = functions
-  .runWith({ memory: '512MB' })
+  .runWith({ memory: '512MB', maxInstances: 5 })
   .https
   .onRequest(async (req: functions.https.Request, res: functions.Response) => {
     try {
       const body = await generateICal()
       res.set({
-        'cache-control': 'no-cache, no-store, max-age=0, must-revalidate',
+        'cache-control': 'public, max-age=300, s-maxage=900',
         'content-type': 'text/calendar; charset=UTF-8',
-        expires: 'Mon, 01 Jan 1990 00:00:00 GMT',
-        pragma: 'no-cache',
         'strict-transport-security':
           'max-age=31536000; includeSubDomains; preload',
         'x-content-type-options': 'nosniff',
-        'x-frame-options': 'SAMEORIGIN',
-        'x-xss-protection': '1; mode=block'
+        'x-frame-options': 'SAMEORIGIN'
       })
       res.send(Buffer.from(body))
     } catch (err) {
@@ -163,18 +160,16 @@ export const deleteUser = functions
     }
     let targetEmail
     if (targetUID !== currentUID) {
-      const { docUsersDelete, docUser } = await props({
-        docUsersDelete: firestore.collection('permissions').doc('usersDelete').get(),
-        docUser: firestore.collection('users').doc(targetUID).get()
-      })
+      const docUsersDelete = await firestore.collection('permissions').doc('usersDelete').get()
       const usersDelete = docUsersDelete.data()
-      const allowDelete = usersDelete && usersDelete[currentUID]
+      const allowDelete = Boolean(usersDelete && usersDelete[currentUID] === true)
       if (!allowDelete) {
         throw new functions.https.HttpsError(
           'permission-denied',
           'permission-denied.'
         )
       }
+      const docUser = await firestore.collection('users').doc(targetUID).get()
       // @ts-ignore
       targetEmail = docUser.data() && docUser.data()[EMAIL]
       if (!targetEmail) {
