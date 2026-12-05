@@ -2,10 +2,9 @@ import React, { useEffect, useRef, useState } from 'react'
 import * as EmailValidator from 'email-validator'
 import { FirebaseError } from 'firebase/app'
 import { httpsCallable } from 'firebase/functions'
-import { Alert, AlertColor, Box, IconButton, Snackbar, Typography } from '@mui/material'
-import { Close as CloseIcon, MailOutline as MailOutlineIcon } from '@mui/icons-material'
-import { functions, auth } from '../../firebase'
-import { RecaptchaVerifier } from 'firebase/auth'
+import { Alert, AlertColor, Box, Typography } from '@mui/material'
+import { MailOutline as MailOutlineIcon } from '@mui/icons-material'
+import { functions } from '../../firebase'
 
 interface SubscribeStatus {
   message: string
@@ -16,10 +15,6 @@ const Subscribe = () => {
   const [email, setEmail] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [status, setStatus] = useState<SubscribeStatus | null>(null)
-  const [recaptchaWidgetId, setRecaptchaWidgetId] = useState<number>()
-  const [recaptchaVerifier, setRecaptchaVerifier] = useState<RecaptchaVerifier>()
-  const [captchaFailed, setCaptchaFailed] = useState(false)
-  const [notRobot, setNotRobot] = useState(true) // NOTE: setting to true disables the captcha verification.
   const clearMessageTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
@@ -32,7 +27,7 @@ const Subscribe = () => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (isSubmitting || !notRobot) {
+    if (isSubmitting) {
       return
     }
 
@@ -89,60 +84,6 @@ const Subscribe = () => {
       setIsSubmitting(false)
     }
   }
-
-  const [recaptcha, setRecaptcha] = useState<HTMLButtonElement | null>(null)
-  useEffect(() => {
-    const unsubscribe = () => {
-      console.log('unsubscribe called.')
-      if (recaptchaVerifier) {
-        recaptchaVerifier.clear()
-        setRecaptchaVerifier(undefined)
-      }
-      setRecaptchaWidgetId(undefined)
-    }
-    if (!recaptcha || !!recaptchaWidgetId || notRobot) {
-      console.log(
-        'Not registering captcha.',
-        '!recaptcha:',
-        !recaptcha,
-        '!!window.recaptchaWidgetId:',
-        !!recaptchaWidgetId,
-        'notRobot:',
-        notRobot
-      )
-      return
-    }
-    console.log(
-      'Registering recaptcha.',
-      '!recaptcha:',
-      !recaptcha,
-      '!!recaptchaWidgetId:',
-      !!recaptchaWidgetId,
-      'notRobot:',
-      notRobot
-    )
-
-    const tempRecaptchaVerifier = new RecaptchaVerifier(recaptcha, {
-      size: 'invisible',
-      callback: (response: any) => {
-        console.log('captcha succeeded.', response)
-        setNotRobot(true)
-      },
-      'expired-callback': () => {
-        console.log('captcha failed.')
-        setCaptchaFailed(true)
-      }
-    }, auth)
-    setRecaptchaVerifier(tempRecaptchaVerifier)
-    return unsubscribe
-  }, [recaptcha, notRobot, recaptchaWidgetId, recaptchaVerifier])
-
-  useEffect(() => {
-    recaptchaVerifier && recaptchaVerifier.render()
-      .then((widgetId: number) => {
-        setRecaptchaWidgetId(widgetId)
-      })
-  }, [recaptchaVerifier])
 
   return (
     <section className="subscribe_area pad_btm">
@@ -230,7 +171,6 @@ const Subscribe = () => {
               type="submit"
               className="subscribe_modern_btn"
               disabled={isSubmitting}
-              ref={ref => setRecaptcha(ref)}
             >
               {isSubmitting ? 'Subscribing...' : 'Subscribe'}
             </button>
@@ -251,32 +191,6 @@ const Subscribe = () => {
           )}
         </Box>
       </div>
-      {captchaFailed && (
-        <Snackbar
-          anchorOrigin={{
-            vertical: 'bottom',
-            horizontal: 'center'
-          }}
-          open
-          autoHideDuration={6000}
-          onClose={() => {
-            setCaptchaFailed(false)
-          }}
-          message={'Submission failed.'}
-          action={[
-            <IconButton
-              key="close"
-              aria-label="Close"
-              color="inherit"
-              onClick={() => {
-                setCaptchaFailed(false)
-              }}
-            >
-              <CloseIcon />
-            </IconButton>
-          ]}
-        />
-      )}
     </section>
   )
 }
