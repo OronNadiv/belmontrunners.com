@@ -24,8 +24,7 @@ import normalizeEmail from 'normalize-email'
 import { CopyToClipboard } from 'react-copy-to-clipboard'
 import {
   DISPLAY_NAME,
-  EMAIL,
-  SUBSCRIBERS_ARRAY_KEY
+  EMAIL
 } from '../../fields'
 import dayjs from 'dayjs'
 import { ROOT } from '../../urls'
@@ -41,7 +40,7 @@ import { IRedisState, IUser } from '../../entities/User'
 import IContact from '../../entities/Contact'
 import Help from './Help'
 import { User } from 'firebase/auth'
-import { doc, getDoc } from 'firebase/firestore'
+import { collection, getDocs } from 'firebase/firestore'
 
 interface Props {
   firebaseUser: User
@@ -92,10 +91,10 @@ function ContactsPage({ firebaseUser, allowRead }: Props) {
 
     ;(async function() {
       try {
-        const contactsData = doc(firestore, 'subscribers/items')
-        const document = await getDoc(contactsData)
-        const data: any = document.data()
-        const contactsTmp: IContact[] = data[SUBSCRIBERS_ARRAY_KEY]
+        const contactsSnapshot = await getDocs(collection(firestore, 'subscribers'))
+        const contactsTmp: IContact[] = contactsSnapshot.docs.map(
+          (docSnap) => docSnap.data() as IContact
+        )
 
         setContacts(contactsTmp)
       } catch (error) {

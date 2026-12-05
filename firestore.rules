@@ -109,12 +109,6 @@ service cloud.firestore {
       allow list, write: if false;
     }
 
-    // Subscribers list: only readable by admins with subscribersRead permission
-    match /subscribers/items {
-      allow get: if hasPermission('subscribersRead');
-      allow list, write: if false;
-    }
-
     // Subscribers collection: only readable by admins with subscribersRead permission
     match /subscribers/{subscriberId} {
       allow get, list: if hasPermission('subscribersRead');
