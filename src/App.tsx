@@ -1,11 +1,12 @@
 import { User } from 'firebase/auth'
-import React, { useEffect } from 'react'
+import React, { useEffect, useRef } from 'react'
 import Footer from './components/Footer'
 import './App.css'
 import './scss/style.scss'
 import { IFetchCurrentUser, fetchCurrentUser as fetchCurrentUserAction } from './reducers/currentUser'
 import { connect } from 'react-redux'
-import { Route, Routes } from 'react-router-dom'
+import { Route, Routes, useLocation } from 'react-router-dom'
+import { animateScroll } from 'react-scroll'
 import SignIn from './pages/sign-in-page/SignInPage'
 import ForgotPasswordPage from './pages/authentication/ForgotPasswordPage'
 import AboutUsPage from './pages/about-us-page/AboutUsPage'
@@ -77,6 +78,25 @@ interface Props {
 }
 
 function App({ fetchCurrentUser, firebaseUser }: Props) {
+  const { pathname, hash, key } = useLocation()
+  const prevPathnameRef = useRef<string | undefined>(undefined)
+
+  useEffect(() => {
+    const prevPath = prevPathnameRef.current
+    prevPathnameRef.current = pathname
+    if (hash) {
+      return
+    }
+    const isMemberDialogToggle =
+      Boolean(prevPath) &&
+      pathname.startsWith(MEMBERS) &&
+      prevPath!.startsWith(MEMBERS) &&
+      pathname !== prevPath
+    if (!isMemberDialogToggle) {
+      animateScroll.scrollToTop({ duration: 0 })
+    }
+  }, [pathname, hash, key])
+
   useEffect(() => {
     LogRocket.init('qv4xmc/belmont-runners', {
       shouldCaptureIP: false,

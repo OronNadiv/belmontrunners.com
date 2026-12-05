@@ -5,7 +5,7 @@ import EventSchedule from './schedule/EventSchedule'
 import Subscribe from './Subscribe'
 import Map from './Map'
 import Notifications from './Notifications'
-import { Element, scroller, animateScroll } from 'react-scroll'
+import { Element, scroller } from 'react-scroll'
 import { useLocation } from 'react-router-dom'
 import { IRedisState } from '../../entities/User'
 import { connect } from 'react-redux'
@@ -17,29 +17,25 @@ interface Props {
 }
 
 function Home({ isCurrentUserLoaded }: Props) {
-  const { hash } = useLocation()
+  const { hash, key } = useLocation()
 
   useEffect(() => {
-    if (!hash) {
-      animateScroll.scrollToTop({ duration: 0 })
-    } else if (isCurrentUserLoaded) {
-      const hashLowerCase = hash.toLowerCase();
-      switch (hashLowerCase) {
-        case EVENTS_HASH:
-        case SUBSCRIBE_HASH:
-          scroller.scrollTo(hashLowerCase.substr(1), {
-            duration: 500,
-            smooth: true,
-            offset: -120
-          })
-          break;
-        default:
-          // do nothing
-          break;
-
-      }
+    if (!hash || !isCurrentUserLoaded) {
+      return
     }
-  }, [isCurrentUserLoaded, hash])
+    const hashLowerCase = hash.toLowerCase()
+    if (hashLowerCase !== EVENTS_HASH && hashLowerCase !== SUBSCRIBE_HASH) {
+      return
+    }
+    const frameId = window.requestAnimationFrame(() => {
+      scroller.scrollTo(hashLowerCase.slice(1), {
+        duration: 500,
+        smooth: true,
+        offset: -120
+      })
+    })
+    return () => window.cancelAnimationFrame(frameId)
+  }, [isCurrentUserLoaded, hash, key])
 
   return (
     <div>
