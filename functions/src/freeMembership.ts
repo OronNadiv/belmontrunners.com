@@ -1,12 +1,13 @@
-import * as Admin from "firebase-admin";
+import { App } from 'firebase-admin/app'
+import { getAdminFirestore } from './adminHelpers'
 import { https } from "firebase-functions/v1";
 import { User } from "./User";
 import { UserRecord } from "firebase-admin/auth";
 
 const moment = require("moment");
 
-const FreeMembership = (admin: Admin.app.App) => {
-  const firestore = admin.firestore();
+const FreeMembership = (admin: App) => {
+  const firestore = getAdminFirestore(admin);
 
   return async (user: UserRecord) => {
     const { uid } = user;

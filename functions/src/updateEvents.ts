@@ -1,4 +1,5 @@
-import * as Admin from 'firebase-admin'
+import { App } from 'firebase-admin/app'
+import { getAdminFirestore } from './adminHelpers'
 import dayjs, { Dayjs } from 'dayjs'
 import isBetween from 'dayjs/plugin/isBetween'
 import objectSupport from 'dayjs/plugin/objectSupport'
@@ -98,8 +99,8 @@ const getRawWeather = async (appId: string, cityId: string): Promise<RawWeather[
   return data.list
 }
 
-const UpdateEvents = (admin: Admin.app.App, appId: string, cityId: string) => {
-  const firestore = admin.firestore()
+const UpdateEvents = (admin: App, appId: string, cityId: string) => {
+  const firestore = getAdminFirestore(admin)
 
   return async () => {
     const events = await getEvents()

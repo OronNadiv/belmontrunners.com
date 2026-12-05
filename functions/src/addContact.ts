@@ -1,5 +1,6 @@
 import Contact from './Contact'
-import * as Admin from 'firebase-admin'
+import { App } from 'firebase-admin/app'
+import { getAdminFirestore } from './adminHelpers'
 import { https } from 'firebase-functions/v1'
 import { SUBSCRIBERS_ARRAY_KEY } from './fields'
 
@@ -28,8 +29,8 @@ const validateAndNormalizeEmail = (rawEmail: unknown): string => {
   return trimmed
 }
 
-const AddContact = (admin: Admin.app.App) => {
-  const firestore = admin.firestore()
+const AddContact = (admin: App) => {
+  const firestore = getAdminFirestore(admin)
 
   return async (data: any, context?: https.CallableContext) => {
     const email = validateAndNormalizeEmail(data ? data.email : undefined)

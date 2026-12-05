@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 
 import DeleteUser from './deleteUser'
-import * as Admin from 'firebase-admin'
+import { App, cert, initializeApp } from 'firebase-admin/app'
 
 const serviceAccount = require('../serviceAccountKey.json')
-const admin: Admin.app.App = Admin.initializeApp({
-  credential: Admin.credential.cert(serviceAccount)
+const admin: App = initializeApp({
+  credential: cert(serviceAccount)
 })
 
 const apiKey: string | undefined = process.env['mailchimp.apikey']

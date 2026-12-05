@@ -1,5 +1,6 @@
 import Contact from './Contact'
-import * as Admin from 'firebase-admin'
+import { App } from 'firebase-admin/app'
+import { getAdminFirestore } from './adminHelpers'
 import { each } from 'bluebird'
 import got from 'got'
 
@@ -18,9 +19,9 @@ interface MailChimpContact {
 
 }
 
-const Contacts2MailChimp = (admin: Admin.app.App, apiKey: string) => {
+const Contacts2MailChimp = (admin: App, apiKey: string) => {
   return async () => {
-    const firestore = admin.firestore()
+    const firestore = getAdminFirestore(admin)
     const docRef: FirebaseFirestore.DocumentReference = firestore.doc('subscribers/items')
     const docData: FirebaseFirestore.DocumentSnapshot = await docRef.get()
     const data: FirebaseFirestore.DocumentData | undefined = docData.data()

@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-import * as Admin from 'firebase-admin'
+import { App, cert, initializeApp } from 'firebase-admin/app'
 import getMembers from './getMembers'
 import { User } from './User'
 import { https } from 'firebase-functions/v1'
 
 const serviceAccount = require('../serviceAccountKey.json')
 
-const admin: Admin.app.App = Admin.initializeApp({
-  credential: Admin.credential.cert(serviceAccount),
+const admin: App = initializeApp({
+  credential: cert(serviceAccount),
   databaseURL: 'https://belmont-runners-1548537264040.firebaseio.com'
 })
 

@@ -1,5 +1,6 @@
 import { https } from 'firebase-functions/v1'
-import * as Admin from 'firebase-admin'
+import { App } from 'firebase-admin/app'
+import { getAdminFirestore } from './adminHelpers'
 import { User } from './User'
 import StripeAPI from 'stripe'
 import calc from './membershipUtils'
@@ -54,7 +55,7 @@ const validateReturnUrl = (rawUrl: unknown): string => {
   return rawUrl
 }
 
-const Stripe = (admin: Admin.app.App, config: StripeConfig) => {
+const Stripe = (admin: App, config: StripeConfig) => {
   const stripeLive = new StripeAPI(config.secretKeys.live, {
     apiVersion: '2020-08-27'
   })
@@ -62,7 +63,7 @@ const Stripe = (admin: Admin.app.App, config: StripeConfig) => {
     apiVersion: '2020-08-27'
   })
 
-  const firestore = admin.firestore()
+  const firestore = getAdminFirestore(admin)
 
   const getStripeInstance = () => {
     const isEmulator = process.env.FUNCTIONS_EMULATOR === 'true'

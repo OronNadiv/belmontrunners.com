@@ -29,7 +29,7 @@ const mockAdminApp = {
   auth: jest.fn(() => ({}))
 }
 
-jest.mock('firebase-admin', () => ({
+jest.mock('firebase-admin/app', () => ({
   initializeApp: jest.fn(() => mockAdminApp)
 }))
 

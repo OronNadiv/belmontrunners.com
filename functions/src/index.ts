@@ -12,13 +12,14 @@ import * as functions from 'firebase-functions/v1'
 import { info, error } from "firebase-functions/logger"
 import { defineString, defineSecret } from 'firebase-functions/params'
 import { UserRecord } from 'firebase-functions/v1/auth'
-import * as Admin from 'firebase-admin'
+import { App, initializeApp } from 'firebase-admin/app'
+import { getAdminFirestore } from './adminHelpers'
 import { EMAIL } from './fields'
 import { props } from 'bluebird'
 import { Firestore } from 'firebase-admin/firestore'
 
-const admin: Admin.app.App = Admin.initializeApp()
-const firestore: Firestore = admin.firestore()
+const admin: App = initializeApp()
+const firestore: Firestore = getAdminFirestore(admin)
 
 // Environment parameters (replaces functions.config())
 const mailchimpApiKey = defineSecret('MAILCHIMP_APIKEY')
