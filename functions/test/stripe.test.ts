@@ -60,7 +60,7 @@ describe('Stripe', () => {
     config?: typeof defaultConfig
   } = {}) => {
     const {
-      userData = { uid: 'user-1', displayName: 'Runner One' },
+      userData = { uid: 'user-1', email: 'runner@example.com', displayName: 'Runner One' },
       userExists = true,
       existingTxExists = false,
       existingLatestData,
@@ -242,6 +242,39 @@ describe('Stripe', () => {
       expect(emuRes).toEqual({ clientSecret: 'secret_test' })
       expect(emu.testStripe.checkout.sessions.create).toHaveBeenCalledTimes(1)
       expect(emu.liveStripe.checkout.sessions.create).not.toHaveBeenCalled()
+    })
+
+    it('ignores spoofed customerEmail and description from client data', async () => {
+      delete process.env.FUNCTIONS_EMULATOR
+      const prod = setup()
+      prod.liveStripe.checkout.sessions.create.mockResolvedValueOnce({
+        id: 'cs_spoof',
+        client_secret: 'secret_spoof'
+      })
+
+      await prod.handlers.createCheckoutSession(
+        {
+          description: 'Injected text',
+          returnUrl: validParams.returnUrl,
+          customerEmail: 'victim@example.com'
+        },
+        makeContext()
+      )
+
+      expect(prod.liveStripe.checkout.sessions.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          customer_email: 'runner@example.com',
+          line_items: [
+            expect.objectContaining({
+              price_data: expect.objectContaining({
+                product_data: expect.objectContaining({
+                  description: 'Annual membership for Belmont Runners'
+                })
+              })
+            })
+          ]
+        })
+      )
     })
 
     it('maps Stripe API errors to invalid-argument HttpsError', async () => {
