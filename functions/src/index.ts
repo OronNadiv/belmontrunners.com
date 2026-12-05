@@ -117,15 +117,15 @@ const stripeConfig = () => Stripe(admin, {
 })
 
 export const createCheckoutSession = functions
-  .runWith({ memory: '512MB', secrets: [stripeSecretKeyLive, stripeSecretKeyTest] })
+  .runWith({ memory: '512MB', enforceAppCheck: true, secrets: [stripeSecretKeyLive, stripeSecretKeyTest] })
   .https.onCall((data, context) => stripeConfig().createCheckoutSession(data, context))
 
 export const confirmCheckoutSession = functions
-  .runWith({ memory: '512MB', secrets: [stripeSecretKeyLive, stripeSecretKeyTest] })
+  .runWith({ memory: '512MB', enforceAppCheck: true, secrets: [stripeSecretKeyLive, stripeSecretKeyTest] })
   .https.onCall((data, context) => stripeConfig().confirmCheckoutSession(data, context))
 
 export const addContact = functions
-  .runWith({ memory: '512MB' })
+  .runWith({ memory: '512MB', enforceAppCheck: true })
   .https
   .onCall((data, context) => {
     const addContactImpl = AddContact(admin)
@@ -133,7 +133,7 @@ export const addContact = functions
   })
 
 export const getMembers = functions
-  .runWith({ timeoutSeconds: 30, memory: '512MB' })
+  .runWith({ timeoutSeconds: 30, memory: '512MB', enforceAppCheck: true })
   .https
   .onCall((data, context) => {
     const getMembersImpl = GetMembers(admin)
@@ -141,7 +141,7 @@ export const getMembers = functions
   })
 
 export const deleteUser = functions
-  .runWith({ timeoutSeconds: 30, memory: '512MB', secrets: [mailchimpApiKey] })
+  .runWith({ timeoutSeconds: 30, memory: '512MB', enforceAppCheck: true, secrets: [mailchimpApiKey] })
   .https
   .onCall(async (data, context) => {
     if (!context || !context.auth || !context.auth.uid) {
