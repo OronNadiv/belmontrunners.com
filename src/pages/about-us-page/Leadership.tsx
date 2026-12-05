@@ -1,4 +1,5 @@
-import React from 'react'
+import React, { useMemo } from 'react'
+import { shuffle } from 'underscore'
 import teamMembers from './teamMembers.json'
 
 interface ITeamMember {
@@ -26,20 +27,20 @@ const getInitials = (name: string) =>
     .slice(0, 2)
     .toUpperCase()
 
-const getTeam = () => {
-  return leadership.map((member, index) => {
+const getTeam = (members: ITeamMember[]) => {
+  return members.map((member, index) => {
     const hasLinks = Boolean(
       member.website ||
-        member.email ||
-        member.facebook ||
-        member.linkedin ||
-        member.twitter ||
-        member.instagram ||
-        member.strava ||
-        member.medium
+      member.email ||
+      member.facebook ||
+      member.linkedin ||
+      member.twitter ||
+      member.instagram ||
+      member.strava ||
+      member.medium
     )
     return (
-      <div className="col-12 col-sm-6 col-md-4 col-lg-3 mb-4 d-flex" key={index}>
+      <div className="col-12 col-sm-6 col-md-4 col-lg-3 mb-4 d-flex" key={`${member.name}-${index}`}>
         <div className="team_item w-100">
           <div className="team_img">
             {member.image ? (
@@ -149,6 +150,8 @@ const getTeam = () => {
 }
 
 function Team() {
+  const shuffledLeadership = useMemo(() => shuffle(leadership), [])
+
   return (
     <section className="team_area p_120">
       <div className="container">
@@ -156,7 +159,7 @@ function Team() {
           <h2>Leadership</h2>
           <p>The volunteers organizing our runs, community events, and club operations</p>
         </div>
-        <div className="row team_inner">{getTeam()}</div>
+        <div className="row team_inner">{getTeam(shuffledLeadership)}</div>
       </div>
     </section>
   )
