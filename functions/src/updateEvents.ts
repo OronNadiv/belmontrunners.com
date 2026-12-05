@@ -45,11 +45,29 @@ interface CSVEvent {
 const pad2 = (value: number | string | undefined): string =>
   String(Number(value) || 0).padStart(2, '0')
 
-const eventToDayjs = (event: CSVEvent): Dayjs =>
-  dayjs.tz(
-    `${event.year}-${pad2(Number(event.month) + 1)}-${pad2(event.day)} ${pad2(event.hour)}:${pad2(event.minute)}:00`,
+const eventToDayjs = (event: CSVEvent): Dayjs => {
+  const year = Number(event.year)
+  const month = Number(event.month) + 1
+  const day = Number(event.day)
+  if (
+    !Number.isInteger(year) ||
+    !Number.isInteger(month) ||
+    !Number.isInteger(day) ||
+    year < 1900 ||
+    month < 1 ||
+    month > 12 ||
+    day < 1 ||
+    day > 31
+  ) {
+    return dayjs(NaN)
+  }
+  const hour = Number(event.hour) || 0
+  const minute = Number(event.minute) || 0
+  return dayjs.tz(
+    `${year}-${pad2(month)}-${pad2(day)} ${pad2(hour)}:${pad2(minute)}:00`,
     CLUB_TIMEZONE
   )
+}
 
 interface RawWeather {
   dt: number

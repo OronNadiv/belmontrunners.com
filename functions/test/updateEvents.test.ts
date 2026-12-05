@@ -58,6 +58,7 @@ describe('UpdateEvents', () => {
 
     const csvText = [
       'year,month,day,hour,minute,is-special-event,subject,what,where',
+      ',,,,,,,,',
       makeCsvRow(event2, 'Later Run'),
       makeCsvRow(past, 'Past Run'),
       makeCsvRow(event1, 'Early Run')
