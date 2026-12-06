@@ -12,7 +12,6 @@
     "getPhotoURLCMD": "npm run build && node lib/getPhotoURLCMD.js",
     "lint": "eslint src/",
     "logs": "firebase functions:log",
-    "migrateSubscribersCMD": "npm run build && node lib/migrateSubscribersCMD.js",
     "serve": "npm run build && firebase serve --only functions",
     "shell": "npm run build && firebase functions:shell",
     "sendMembershipRemindersCMD": "npm run build && node lib/sendMembershipRemindersCMD.js",
