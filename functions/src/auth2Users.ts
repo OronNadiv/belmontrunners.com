@@ -48,8 +48,11 @@ export default class Auth2Users {
         createdAt,
         email: email || '',
         emailVerified,
-        displayName: displayName || '',
         lastSignedInAt
+      }
+
+      if (displayName) {
+        data.displayName = displayName
       }
 
       if (options.syncGravatar && email) {

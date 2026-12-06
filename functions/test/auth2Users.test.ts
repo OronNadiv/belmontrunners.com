@@ -96,7 +96,7 @@ describe('Auth2Users', () => {
       expect('gravatarUrl' in written).toBe(false)
     })
 
-    it('skips gravatar lookup and defaults missing email/displayName cleanly', async () => {
+    it('skips gravatar lookup and omits missing displayName so existing Firestore value is preserved', async () => {
       const auth2Users = new Auth2Users(mockAdmin)
       await auth2Users.Sync(
         makeUserRecord({ email: undefined, displayName: undefined }),
@@ -106,11 +106,12 @@ describe('Auth2Users', () => {
       expect(mockGotGet).not.toHaveBeenCalled()
       expect(mockSet).toHaveBeenCalledWith(
         expect.objectContaining({
-          email: '',
-          displayName: ''
+          email: ''
         }),
         { merge: true }
       )
+      const written = mockSet.mock.calls[0][0]
+      expect('displayName' in written).toBe(false)
     })
 
     it('catches Firestore errors and logs structured error details without rethrowing', async () => {
