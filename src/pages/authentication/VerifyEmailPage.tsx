@@ -21,7 +21,7 @@ import {applyActionCode, AuthError } from 'firebase/auth'
 const VerifyEmailPage = () => {
   const location = useLocation()
   // @ts-ignore
-  const { query: { oobCode } } = location.state
+  const { query: { oobCode, mode } } = location.state
   const [close, setClose] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const [isSuccess, setIsSuccess] = useState(false)
@@ -82,7 +82,9 @@ const VerifyEmailPage = () => {
         <DialogContentText>
           {isSuccess && (
             <div className="text-success text-center">
-              Your email has been verified
+              {mode === 'verifyAndChangeEmail'
+                ? 'Your email has been updated and verified'
+                : 'Your email has been verified'}
             </div>
           )}
           {errorMessage}

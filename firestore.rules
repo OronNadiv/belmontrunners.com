@@ -90,10 +90,38 @@ service cloud.firestore {
         hasValidEmailVerified(request.resource.data);
     }
 
+    function hasValidDisplayNameOnUpdate() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['displayName']) ||
+        hasValidDisplayName(request.resource.data);
+    }
+
+    function hasValidPhotoUrlOnUpdate() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['photoURL']) ||
+        hasValidPhotoUrl(request.resource.data);
+    }
+
+    function hasValidVisibilityOnUpdate() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['visibility']) ||
+        hasValidVisibility(request.resource.data);
+    }
+
+    function hasValidProfileTextFieldsOnUpdate() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'displayName', 'address1', 'address2', 'city', 'state', 'zip', 'phone', 'gender'
+        ]) ||
+        hasValidProfileTextFields(request.resource.data);
+    }
+
     function hasValidSelfUserData(data) {
       return hasValidPhotoUrl(data) &&
         hasValidVisibility(data) &&
         hasValidProfileTextFields(data);
+    }
+
+    function hasValidSelfUserDataOnUpdate() {
+      return hasValidPhotoUrlOnUpdate() &&
+        hasValidVisibilityOnUpdate() &&
+        hasValidProfileTextFieldsOnUpdate();
     }
 
     // Public club run schedule populated by updateEventsCronJob
@@ -138,9 +166,9 @@ service cloud.firestore {
       allow update: if (
           isSelf(userId) &&
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(allowedSelfUserFields()) &&
-          hasValidDisplayName(request.resource.data) &&
+          hasValidDisplayNameOnUpdate() &&
           hasValidEmailVerifiedOnUpdate() &&
-          hasValidSelfUserData(request.resource.data)
+          hasValidSelfUserDataOnUpdate()
         ) || (
           hasPermission('usersWrite') &&
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['notInterestedInBecomingAMember'])

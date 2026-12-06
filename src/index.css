@@ -32,10 +32,10 @@ code {
 
 body a:focus-visible,
 body button:focus-visible,
-body input:focus-visible,
-body select:focus-visible,
-body textarea:focus-visible,
-body [tabindex]:focus-visible {
+body input:not(.MuiInputBase-input):focus-visible,
+body select:not(.MuiInputBase-input):focus-visible,
+body textarea:not(.MuiInputBase-input):focus-visible,
+body [tabindex]:not(.MuiSelect-select):not(.MuiInputBase-input):focus-visible {
   outline: 2px solid var(--br-primary, #4f46e5);
   outline-offset: 2px;
   border-radius: 4px;
