@@ -17,7 +17,6 @@ export const NOT_INTERESTED_IN_BECOMING_A_MEMBER =
   'notInterestedInBecomingAMember'
 export const GRAVATAR_URL = 'gravatarUrl'
 
-export const SUBSCRIBERS_ARRAY_KEY = 'values'
 export const IS_MEMBER = 'isMember'
 
 export const ONLY_ME = 'ONLY_ME'
