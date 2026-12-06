@@ -67,7 +67,8 @@ const Complete = () => {
         const allowedModeRoutes: { [key: string]: string } = {
           resetPassword: RESET_PASSWORD,
           recoverEmail: RECOVER_EMAIL,
-          verifyEmail: VERIFY_EMAIL
+          verifyEmail: VERIFY_EMAIL,
+          verifyAndChangeEmail: VERIFY_EMAIL
         }
         const targetRoute = mode ? allowedModeRoutes[mode] : undefined
         let tmpRedirect
