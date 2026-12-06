@@ -48,7 +48,7 @@ export const auth2UsersOnCreate = functions
 export const users2ContactsCronJob = functions
   .runWith({ timeoutSeconds: ITERATION_ON_ACCOUNTS_TIMEOUT_IN_SECONDS })
   .pubsub
-  .schedule('30 */6 * * *')
+  .schedule('30 */12 * * *')
   .onRun(async () => {
     try {
       const users2Contacts = Users2Contacts(admin)
@@ -62,7 +62,7 @@ export const users2ContactsCronJob = functions
 export const contacts2MailChimpCronJob = functions
   .runWith({ timeoutSeconds: ITERATION_ON_ACCOUNTS_TIMEOUT_IN_SECONDS, secrets: [mailchimpApiKey] })
   .pubsub
-  .schedule('40 */6 * * *')
+  .schedule('40 */12 * * *')
   .onRun(async () => {
     try {
       const contacts2MailChimp = Contacts2MailChimp(admin, mailchimpApiKey.value())
