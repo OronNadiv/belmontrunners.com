@@ -15,13 +15,16 @@ describe('Contacts2MailChimp', () => {
   const apiKey = 'test-mailchimp-secret-key'
   const expectedAuth = `Basic ${Buffer.from(`username:${apiKey}`).toString('base64')}`
 
-  const makeAdmin = (docData: any) =>
+  const makeAdmin = (docs: Array<Record<string, any>>) =>
     ({
       firestore: jest.fn(() => ({
-        doc: jest.fn((path: string) => {
-          expect(path).toBe('subscribers/items')
+        collection: jest.fn((name: string) => {
+          expect(name).toBe('subscribers')
           return {
-            get: jest.fn().mockResolvedValue({ data: () => docData })
+            get: jest.fn().mockResolvedValue({
+              empty: docs.length === 0,
+              docs: docs.map((d) => ({ data: () => d }))
+            })
           }
         })
       }))
@@ -32,23 +35,20 @@ describe('Contacts2MailChimp', () => {
     jest.spyOn(console, 'error').mockImplementation(() => {})
   })
 
-  it('returns early when subscribers/items is missing or values is not an array', async () => {
-    await Contacts2MailChimp(makeAdmin(undefined), apiKey)()
-    await Contacts2MailChimp(makeAdmin({ values: 'not-an-array' }), apiKey)()
+  it('returns early when subscribers collection is empty', async () => {
+    await Contacts2MailChimp(makeAdmin([]), apiKey)()
 
     expect(mockGotPut).not.toHaveBeenCalled()
   })
 
   it('syncs valid contacts with Basic auth, MD5 email hash, merge fields, and opt-in status', async () => {
     mockGotPut.mockResolvedValue({})
-    const admin = makeAdmin({
-      values: [
-        { uid: 'u1', email: ' Alice@Example.com ', displayName: 'Alice Runner' },
-        { email: 'bob@example.com' },
-        { email: '   ' },
-        { email: null }
-      ]
-    })
+    const admin = makeAdmin([
+      { uid: 'u1', email: ' Alice@Example.com ', displayName: 'Alice Runner' },
+      { email: 'bob@example.com' },
+      { email: '   ' },
+      { email: null }
+    ])
 
     await Contacts2MailChimp(admin, apiKey)()
 
@@ -84,12 +84,10 @@ describe('Contacts2MailChimp', () => {
       .mockRejectedValueOnce({ response: { statusCode: 400 }, code: 'ERR_NON_2XX_3XX_RESPONSE' })
       .mockResolvedValueOnce({})
 
-    const admin = makeAdmin({
-      values: [
-        { uid: 'u1', email: 'bad@example.com' },
-        { uid: 'u2', email: 'good@example.com' }
-      ]
-    })
+    const admin = makeAdmin([
+      { uid: 'u1', email: 'bad@example.com' },
+      { uid: 'u2', email: 'good@example.com' }
+    ])
 
     await Contacts2MailChimp(admin, apiKey)()
 

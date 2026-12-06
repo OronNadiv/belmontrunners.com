@@ -1,7 +1,5 @@
 import { App } from 'firebase-admin/app'
 import { getAdminFirestore, getAdminAuth } from './adminHelpers'
-import Contact from './Contact'
-import { SUBSCRIBERS_ARRAY_KEY } from './fields'
 import got from 'got'
 
 const md5 = require('md5')
@@ -11,10 +9,9 @@ interface DeleteUserParam {
   email: string
 }
 
-const DeleteUser =(admin: App, apiKey: string) => {
+const DeleteUser = (admin: App, apiKey: string) => {
   const firestore = getAdminFirestore(admin)
   const auth = getAdminAuth(admin)
-  const contactsDoc = firestore.doc('subscribers/items')
 
   return async ({ uid, email }: DeleteUserParam) => {
     const deleteFromAuth = async () => {
@@ -31,20 +28,15 @@ const DeleteUser =(admin: App, apiKey: string) => {
 
     const deleteFromContacts = async () => {
       console.info(`deleteFromContacts called.  uid: ${uid}`)
-      await firestore.runTransaction(async (tx) => {
-        const contactsData = await tx.get(contactsDoc)
-        const contacts = contactsData.data()
-        const existingContacts = contacts && contacts[SUBSCRIBERS_ARRAY_KEY]
-        if (!Array.isArray(existingContacts)) {
-          return
-        }
-        const filteredContacts = existingContacts.filter(
-          (item: Contact) => item?.uid !== uid
-        )
-        if (filteredContacts.length !== existingContacts.length) {
-          tx.update(contactsDoc, { [SUBSCRIBERS_ARRAY_KEY]: filteredContacts })
-        }
-      })
+      const snapshot = await firestore
+        .collection('subscribers')
+        .where('uid', '==', uid)
+        .get()
+      if (!snapshot.empty) {
+        const batch = firestore.batch()
+        snapshot.docs.forEach((doc) => batch.delete(doc.ref))
+        await batch.commit()
+      }
       console.info('deleteFromContacts complete successfully.')
     }
 
